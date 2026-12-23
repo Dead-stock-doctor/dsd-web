@@ -1,4 +1,18 @@
 # web
 
-Owner: **B**. Manager dashboard (React + Vite + TypeScript). Placeholder: B scaffolds it here with
-`npm create vite@latest . -- --template react-ts`. The API base comes from `VITE_API_BASE` (orchestrator, :8010).
+Manager dashboard (:5173): React, Vite and TypeScript, with Astryx components and Recharts. Pages:
+Today's prices, Lessons, Learning curve.
+
+- **Owner:** B
+
+The browser calls only `/api/<service>/...` on its own origin, so no service needs CORS and
+`VITE_API_BASE` is not used. In Docker, `nginx.conf` forwards those paths after auth approves the request.
+`npm run dev` forwards them to localhost ports without that check, and works when auth is not running.
+
+```sh
+npm install
+npm run dev      # needs inventory, simulator, memory and learning
+npm test
+npm run lint
+npm run build
+```

@@ -1,0 +1,35 @@
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
+
+// The same paths nginx.conf serves, so the browser only ever talks to one origin.
+// Unlike nginx, this dev proxy does not check the session; approvals are made as the demo manager.
+const services = {
+  inventory: 8002,
+  simulator: 8004,
+  memory: 8005,
+  learning: 8006,
+}
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    port: 5173,
+    strictPort: true,
+    proxy: {
+      '/api/auth': {
+        target: 'http://localhost:8001',
+        rewrite: (path) => path.replace('/api', ''),
+      },
+      ...Object.fromEntries(
+        Object.entries(services).map(([name, port]) => [
+          `/api/${name}`,
+          {
+            target: `http://localhost:${port}`,
+            headers: { 'X-User-Email': 'demo@localhost' },
+            rewrite: (path: string) => path.replace(`/api/${name}`, ''),
+          },
+        ]),
+      ),
+    },
+  },
+})

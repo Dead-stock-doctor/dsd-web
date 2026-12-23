@@ -1,0 +1,104 @@
+/** Typed access to the services. Shapes mirror contracts/dsd_contracts. */
+
+export type Proposal = {
+  proposal_id: string
+  run_id: string
+  batch_id: string
+  sku: string
+  current_price: number
+  list_price: number
+  price: number | null
+  floor_price: number
+  agent: string
+  action: string
+  items: string[]
+  bundle_price: number | null
+  rationale: string
+  lesson_ids: string[]
+  status: 'pending' | 'approved' | 'overridden' | 'auto'
+  sim_day: number
+  sim_hour: number
+  created_at: string
+}
+
+export type Label = { batch_id: string; price: number; updated_at: string }
+
+export type LessonStatus = 'candidate' | 'active' | 'pinned' | 'retired'
+
+export type Lesson = {
+  lesson_id: string
+  situation: string
+  advice: string
+  evidence: string
+  alpha: number
+  beta: number
+  status: LessonStatus
+  times_used: number
+}
+
+export type CurvePoint = { sim_day: number; regret_on: number | null; regret_off: number | null }
+
+/** `signed_in` is false for the demo user, when sign-in is off. */
+export type User = { email: string; role: 'manager' | 'viewer'; signed_in: boolean }
+
+export const LOGIN_URL = '/api/auth/login'
+
+export const SESSION_ENDED = 'dsd:session-ended'
+
+export class ApiError extends Error {
+  readonly status: number
+
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+async function request<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+  const headers: Record<string, string> = {}
+  if (init.body !== undefined) headers['Content-Type'] = 'application/json'
+
+  let response: Response
+  try {
+    response = await fetch(`/api${path}`, {
+      method: init.method ?? 'GET',
+      headers,
+      body: init.body === undefined ? undefined : JSON.stringify(init.body),
+      signal: AbortSignal.timeout(10_000),
+    })
+  } catch {
+    throw new ApiError(0, 'The server did not answer.')
+  }
+  if (!response.ok) {
+    if (response.status === 401) window.dispatchEvent(new Event(SESSION_ENDED))
+    const detail = await response.json().then(
+      (body: { detail?: unknown }) => body.detail,
+      () => undefined,
+    )
+    throw new ApiError(
+      response.status,
+      typeof detail === 'string' ? detail : `The server answered ${response.status}.`,
+    )
+  }
+  return (response.status === 204 ? undefined : await response.json()) as T
+}
+
+export const api = {
+  me: () => request<User>('/auth/me'),
+  signOut: () => request<void>('/auth/logout', { method: 'POST' }),
+  pendingProposals: () => request<Proposal[]>('/inventory/proposals?status=pending'),
+  autoProposals: () => request<Proposal[]>('/inventory/proposals?status=auto'),
+  approve: (proposalId: string, overridePrice?: number) =>
+    request<Proposal>(`/inventory/proposals/${encodeURIComponent(proposalId)}/approve`, {
+      method: 'POST',
+      body: overridePrice === undefined ? {} : { price: overridePrice },
+    }),
+  labels: () => request<Label[]>('/simulator/labels'),
+  lessons: () => request<Lesson[]>('/memory/lessons'),
+  setLessonStatus: (id: string, status: LessonStatus) =>
+    request<Lesson>(`/memory/lessons/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: { status },
+    }),
+  curve: () => request<CurvePoint[]>('/learning/curve'),
+}
