@@ -1,3 +1,5 @@
+import type { Offer } from './api'
+
 const rupeeFormat = new Intl.NumberFormat('en-IN', {
   style: 'currency',
   currency: 'INR',
@@ -32,6 +34,27 @@ export function heldNote(reason: string, price: number): string | null {
   const asked = Number(/^Mark down \d+% to Rs (\d+(?:\.\d+)?)/.exec(reason)?.[1])
   return asked > price ? `Stays at ${rupees(price)}: a price is never raised again.` : null
 }
+
+/** "[young_families] Fresh milk today" names the members it is for; a café deal starts with the café. */
+export function offerText(rationale: string): { audience: string | null; text: string } {
+  const [, segment, rest] = /^\s*\[([a-z_]+)\]\s*(.*)$/s.exec(rationale) ?? []
+  if (segment) return { audience: segment.replaceAll('_', ' '), text: rest }
+  // "Brewhouse Café (cafe_brewhouse), 30 units": the id is for the services, not for people.
+  return { audience: null, text: rationale.replace(/ \([a-z]+(?:_[a-z]+)+\)/, '') }
+}
+
+const OFFER_STATUS = {
+  open: { label: 'Open', variant: 'blue' },
+  accepted: { label: 'Accepted', variant: 'green' },
+  declined: { label: 'Declined', variant: 'yellow' },
+  revoked: { label: 'Sold out', variant: 'neutral' },
+} as const
+
+/** An offer lasts for its day, so one nobody took by then has ended. */
+export const offerStatus = (offer: Pick<Offer, 'status' | 'sim_day'>, today: number) =>
+  offer.status === 'open' && offer.sim_day < today
+    ? ({ label: 'Ended', variant: 'neutral' } as const)
+    : OFFER_STATUS[offer.status]
 
 const WEATHER: Record<string, string> = { rain: 'rainy day', hot: 'hot day', clear: 'clear day' }
 

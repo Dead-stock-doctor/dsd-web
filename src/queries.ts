@@ -26,6 +26,7 @@ export const queries = {
   labels: queryOptions({ queryKey: ['labels'], queryFn: api.labels, refetchInterval: FAST_MS }),
   batches: queryOptions({ queryKey: ['batches'], queryFn: api.batches, refetchInterval: FAST_MS }),
   lessons: queryOptions({ queryKey: ['lessons'], queryFn: api.lessons, refetchInterval: SLOW_MS }),
+  offers: queryOptions({ queryKey: ['offers'], queryFn: api.offers, refetchInterval: FAST_MS }),
   curve: queryOptions({ queryKey: ['curve'], queryFn: api.curve, refetchInterval: SLOW_MS }),
 }
 
@@ -35,13 +36,14 @@ export const queryClient = new QueryClient({ defaultOptions: { queries: { retry:
 export async function warmData() {
   await queryClient.prefetchQuery(queries.me)
   if (!queryClient.getQueryData(queries.me.queryKey)) return
-  const { proposals, automatic, labels, batches, lessons, curve } = queries
+  const { proposals, automatic, labels, batches, lessons, offers, curve } = queries
   await Promise.all([
     queryClient.prefetchQuery(proposals),
     queryClient.prefetchQuery(automatic),
     queryClient.prefetchQuery(labels),
     queryClient.prefetchQuery(batches),
     queryClient.prefetchQuery(lessons),
+    queryClient.prefetchQuery(offers),
     queryClient.prefetchQuery(curve),
   ])
 }

@@ -6,6 +6,7 @@ import { defineConfig } from 'vitest/config'
 const services = {
   inventory: 8002,
   simulator: 8004,
+  orchestrator: 8010,
   memory: 8005,
   learning: 8006,
 }

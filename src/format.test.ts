@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { agentName, average, confidence, cut, heldNote, rupees, situation, timeLeft } from './format'
+import { agentName, average, confidence, cut, heldNote, offerStatus, offerText, rupees, situation, timeLeft } from './format'
 
 test('rupees shows paise only when there are some', () => {
   expect(rupees(48)).toBe('₹48')
@@ -39,4 +39,20 @@ test('time left and averages', () => {
   expect([timeLeft(-2), timeLeft(5), timeLeft(72)]).toEqual(['expired', '5 h left', '3 days left'])
   expect(average([])).toBeNull()
   expect(average([10, 20])).toBe(15)
+})
+
+test('an offer names its members or its café, without ids', () => {
+  expect(offerText('[young_families] Fresh milk for tonight')).toEqual({
+    audience: 'young families',
+    text: 'Fresh milk for tonight',
+  })
+  expect(offerText('Brewhouse Café (cafe_brewhouse), 30 units @ Rs 40.0: Hello').text).toBe(
+    'Brewhouse Café, 30 units @ Rs 40.0: Hello',
+  )
+})
+
+test('an open offer ends with its day', () => {
+  expect(offerStatus({ status: 'open', sim_day: 4 }, 4).label).toBe('Open')
+  expect(offerStatus({ status: 'open', sim_day: 3 }, 4).label).toBe('Ended')
+  expect(offerStatus({ status: 'declined', sim_day: 3 }, 4).label).toBe('Declined')
 })

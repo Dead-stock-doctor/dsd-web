@@ -11,6 +11,7 @@ import { SESSION_ENDED, api } from './api'
 import { Logo } from './Logo'
 import { Accounts } from './pages/Accounts'
 import { Lessons } from './pages/Lessons'
+import { Offers } from './pages/Offers'
 import { TodaysPrices } from './pages/TodaysPrices'
 import { useUser } from './user'
 
@@ -21,6 +22,7 @@ const LearningCurve = lazy(loadLearningCurve)
 // Not a nested <Routes>: the router ignores `viewTransition` on links inside one.
 const PAGES = [
   { href: '/today', label: "Today's prices", Page: TodaysPrices },
+  { href: '/offers', label: 'Offers and deals', Page: Offers },
   { href: '/lessons', label: 'Lessons', Page: Lessons },
   { href: '/learning-curve', label: 'Learning curve', Page: LearningCurve },
 ]

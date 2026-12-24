@@ -152,6 +152,9 @@ function ProposedPrice({ row }: { row: Proposal }) {
   return <Price value={price} note={cut(row.list_price, price)} />
 }
 
+const isPrivate = (row: Proposal) => row.action === 'offer' || row.action === 'b2b_deal'
+const PRIVATE_NOTE = 'A private price: the shelf label stays as it is.'
+
 const agentColumn = {
   key: 'agent',
   header: 'Agent',
@@ -190,7 +193,7 @@ const pendingColumns = [
     renderCell: (row: Proposal) => (
       <Reason
         text={row.rationale}
-        note={heldNote(row.rationale, row.price ?? row.current_price)}
+        note={isPrivate(row) ? PRIVATE_NOTE : heldNote(row.rationale, row.price ?? row.current_price)}
         lessonIds={row.lesson_ids}
         items={row.items}
         bundlePrice={row.bundle_price}
@@ -263,7 +266,7 @@ export function TodaysPrices() {
 
   const latestDay = Math.max(0, ...(automatic.data ?? []).map((row) => row.sim_day))
   const latest = (automatic.data ?? []).filter((row) => row.sim_day === latestDay)
-  const meanCut = average(latest.map((row) => 1 - (row.price ?? row.current_price) / row.list_price))
+  const meanCut = average(latest.filter((row) => !isPrivate(row)).map((row) => 1 - (row.price ?? row.current_price) / row.list_price))
 
   return (
     <Page

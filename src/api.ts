@@ -31,6 +31,21 @@ export type Batch = {
   hours_to_expiry: number
 }
 
+/** A loyalty offer or a bulk deal for a café, as the orchestrator tracks it. */
+export type Offer = {
+  proposal_id: string
+  batch_id: string
+  kind: 'offer' | 'b2b_deal'
+  price: number
+  status: 'open' | 'accepted' | 'declined' | 'revoked'
+  rationale: string
+  reply: string | null
+  sim_day: number
+  sim_hour: number
+  units_sold: number
+  revenue: number
+}
+
 export type LessonStatus = 'candidate' | 'active' | 'pinned' | 'retired'
 
 export type Lesson = {
@@ -123,5 +138,6 @@ export const api = {
       method: 'PATCH',
       body: { status },
     }),
+  offers: () => request<Offer[]>('/orchestrator/offers?status=all'),
   curve: () => request<CurvePoint[]>('/learning/curve'),
 }
