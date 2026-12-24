@@ -1,0 +1,180 @@
+/* The public page. The dashboard uses Astryx components; this page needs full-bleed colour bands. */
+.home {
+  --deep: #0b3d2e;
+  --deeper: #072b20;
+  --sticker: #ffd23f;
+  --mint: #e3f1e8;
+  --ink: var(--color-text-primary);
+  --soft: var(--color-text-secondary);
+  background: #fff;
+  color: var(--ink);
+  font: 400 17px/1.55 var(--font-family-body, Figtree, system-ui, sans-serif);
+  overflow-x: clip;
+}
+html:has(.home) { scroll-behavior: smooth; scroll-padding-top: 88px; }
+.home *, .home *::before { box-sizing: border-box; min-width: 0; }
+.home :is(h1, h2, h3, p, ol, ul, dl, dd, figure, blockquote) { margin: 0; padding: 0; }
+.home :is(h1, h2, h3) { color: inherit; }
+.home :is(ol, ul) { list-style: none; }
+.home a { color: inherit; text-decoration: none; }
+.home :is(a, button):focus-visible { outline: 3px solid var(--sticker); outline-offset: 3px; border-radius: 8px; }
+.home .wrap { width: min(1200px, 100% - 40px); margin-inline: auto; }
+.home :is(h1, h2) { font-weight: 700; letter-spacing: -.03em; line-height: 1.05; text-wrap: balance; }
+.home h1 { font-size: clamp(42px, 6vw, 76px); }
+.home h2 { font-size: clamp(32px, 4.200vw, 52px); }
+.home h3 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+.home .lead { font-size: clamp(17px, 1.600vw, 20px); color: var(--soft); max-width: 56ch; margin-top: 16px; }
+.home .fine { font-size: 14px; color: var(--soft); margin-top: 24px; max-width: 72ch; }
+.home .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; white-space: nowrap; }
+.home :is(.brand, .foot) .logo { flex: none; display: block; }
+
+.home .cta {
+  display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 999px;
+  background: var(--sticker); color: #10231b; font-weight: 600; white-space: nowrap;
+  transition: transform .2s var(--ease-standard), background-color .2s;
+}
+.home .cta:hover { transform: translateY(-2px); background: #ffdf70; }
+.home .cta:active { transform: none; }
+.home .cta.small { min-height: 44px; padding: 0 20px; font-size: 15px; }
+.home .cta.quiet { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.500px #ffffff66; }
+.home .cta.quiet:hover { background: #ffffff1a; }
+
+.home .nav { position: fixed; inset: 0 0 auto; z-index: 10; color: #fff; }
+.home .nav::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--deep); box-shadow: 0 6px 24px #07201840; opacity: 0; transition: opacity .3s; }
+.home .nav[data-scrolled='true']::before { opacity: 1; }
+.home .nav .wrap { display: flex; align-items: center; gap: 32px; height: 80px; }
+.home .nav nav { display: flex; gap: 28px; margin-inline: auto; font-size: 16px; }
+.home nav a { position: relative; padding-block: 10px; }
+.home nav a::before { content: ''; position: absolute; inset: auto 0 6px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease-standard); }
+.home nav a:hover::before { transform: none; }
+
+.home .hero { background: var(--deep); color: #fff; padding: 128px 0 96px; }
+.home .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.150fr); gap: 56px; align-items: center; }
+.home .hero p { font-size: clamp(18px, 1.700vw, 21px); color: #d3e5db; margin-top: 24px; max-width: 46ch; }
+.home .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
+.home .hero-copy > * { animation: arrive 1.2s var(--glide) backwards; }
+.home .hero-copy > :nth-child(2) { animation-delay: .15s; }
+.home .hero-copy > :nth-child(3) { animation-delay: .3s; }
+.home .shelf { display: block; width: 100%; height: auto; animation: arrive 1.2s .2s var(--glide) backwards; }
+.shelf .pack { font: 700 20px Figtree, sans-serif; fill: #fff; text-anchor: middle; }
+.shelf .crumb { fill: none; stroke: #d9ab6c; stroke-width: 5; stroke-linecap: round; }
+.shelf .label-name { font: 600 15px Figtree, sans-serif; fill: #10231b; }
+.shelf .label-was { font: 500 15px Figtree, sans-serif; fill: #5b6d64; text-decoration: line-through; }
+.shelf .label-now { font: 700 25px Figtree, sans-serif; fill: #10231b; }
+.shelf .off { font: 700 20px Figtree, sans-serif; fill: #10231b; }
+.shelf .off-word { font: 600 14px Figtree, sans-serif; fill: #10231b; }
+.shelf .sticker { rotate: -8deg; animation: stick .8s var(--glide) backwards; }
+
+.home .clients { padding: 48px 0 56px; }
+.home .clients h2 { font-size: 22px; letter-spacing: -.01em; line-height: 1.250; }
+.home .marquee { position: relative; overflow: hidden; margin-top: 24px; }
+.home .marquee::before, .home .marquee::after { content: ''; position: absolute; inset: 0 auto 0 0; z-index: 1; width: 8%; background: linear-gradient(90deg, #fff, #fff0); }
+.home .marquee::after { inset: 0 0 0 auto; transform: scaleX(-1); }
+.home .strip { display: flex; width: max-content; will-change: transform; animation: marquee 60s linear infinite; }
+.home .marquee ul { flex: none; display: flex; }
+.home .marquee li { display: flex; align-items: center; gap: 14px; padding-inline: 32px; font-size: 24px; font-weight: 600; color: #2c5646; white-space: nowrap; }
+
+.home :is(.how, .rules, .learning) { padding-block: clamp(72px, 9vw, 128px); }
+.home .how { background: var(--mint); }
+.home .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 64px; position: relative; }
+.home .steps::before { content: ''; position: absolute; inset: 11px 0 auto; height: 3px; background: #0f7a50; transform-origin: left; }
+.home .steps li { position: relative; padding-top: 48px; }
+.home .steps li::before { content: ''; position: absolute; top: 0; left: 0; width: 25px; height: 25px; border-radius: 50%; background: var(--sticker); border: 5px solid #0f7a50; }
+.home .steps p { color: var(--soft); margin-top: 10px; }
+
+.home .rules-head { max-width: 760px; }
+.home .try { display: grid; grid-template-columns: minmax(0, 1.200fr) minmax(0, 1fr); margin-top: 48px; border-radius: 28px; overflow: hidden; box-shadow: 0 24px 64px #0b3d2e24; }
+.home .try-inputs { display: grid; gap: 24px; align-content: center; justify-items: stretch; padding: clamp(24px, 4vw, 48px); background: #fff; }
+.home .try-inputs p { color: var(--soft); margin-top: -16px; }
+.home .try-result { display: flex; flex-direction: column; justify-content: center; gap: 10px; min-height: 280px; padding: clamp(24px, 4vw, 48px); background: var(--mint); transition: background-color .4s, color .4s; }
+.home .try-result[data-tier='auto'] { background: #0f7a50; color: #fff; }
+.home .try-result[data-tier='manager'] { background: var(--sticker); }
+.home .try-result p { color: inherit; }
+.home .try-result strong { display: flex; align-items: center; gap: 10px; font-size: 22px; }
+.home .try-price { font-size: clamp(64px, 8vw, 104px); font-weight: 700; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; animation: tick .6s var(--glide); }
+.home .limits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 56px; }
+.home .limits dt { font-size: clamp(32px, 4vw, 48px); font-weight: 700; letter-spacing: -.03em; color: #0b6340; }
+.home .limits dd { color: var(--soft); max-width: 28ch; }
+
+.home .learning { background: var(--deep); color: #fff; }
+.home .learning :is(.lead, .fine) { color: #c4dacf; }
+.home .learning .wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 72px; align-items: center; }
+.home blockquote { margin-top: 36px; font-size: 24px; font-weight: 600; line-height: 1.300; }
+.home blockquote footer { margin-top: 10px; font-size: 14px; font-weight: 400; color: #c4dacf; }
+.home .replay { padding: clamp(24px, 3vw, 40px); border-radius: 28px; background: #14573f; }
+.home .replay figcaption { font-size: 20px; font-weight: 700; margin-bottom: 24px; }
+.home .bar-row { display: grid; gap: 8px; margin-top: 24px; }
+.home .bar-row b { font-size: 24px; }
+.home .track { height: 28px; border-radius: 6px; background: #0b3d2e; }
+.home .track i { display: block; height: 100%; border-radius: 6px; background: #9fc4b1; transform-origin: left; }
+.home .bar-row[data-best='true'] .track i { background: var(--sticker); }
+
+.home .about { background: var(--sticker); padding-block: clamp(64px, 8vw, 104px); }
+.home .about .wrap { display: grid; grid-template-columns: minmax(0, 1.200fr) minmax(0, 1fr); gap: 72px; align-items: end; }
+.home .about :is(.lead, .about-note) { color: #38380f; }
+.home .about .cta { margin-top: 32px; background: var(--deep); color: #fff; }
+.home .about .cta:hover { background: #14573f; }
+.home .foot { background: var(--deeper); color: #d3e5db; padding-block: 36px; font-size: 16px; }
+.home .foot .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
+.home .foot nav { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+
+@media (max-width: 1000px) {
+  .home .nav nav { display: none; }
+  .home .nav .wrap { justify-content: space-between; }
+}
+@media (max-width: 480px) {
+  .home .nav .wrap { gap: 12px; }
+  .home .nav .cta { padding: 0 16px; }
+}
+@media (max-width: 860px) {
+  .home .hero { padding: 104px 0 56px; }
+  .home :is(.hero, .learning, .about) .wrap, .home .try { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .home .try { gap: 0; }
+  .home .try-result { min-height: 240px; }
+  .home .steps { grid-template-columns: minmax(0, 1fr); gap: 36px; margin-top: 48px; }
+  .home .steps::before { inset: 0 auto 60px 11px; width: 3px; height: auto; transform-origin: top; }
+  .home .steps li { padding: 0 0 0 48px; }
+  .home .limits { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
+
+@keyframes arrive { from { opacity: 0; transform: translateY(24px); } }
+@keyframes stick { from { opacity: 0; scale: 1.500; } }
+@keyframes tick { from { opacity: .3; transform: translateY(12px); } }
+@keyframes marquee { to { transform: translateX(-25%); } } /* one of four copies */
+
+
+
+/* Sections glide in as they enter and fade out as they leave (useReveal in reveal.ts sets data-seen).
+   They run on their own clock, not the scroll position, so a jumpy mouse wheel still gives a smooth move. */
+.home .rise { transition: opacity 1s var(--glide), transform 1.1s var(--glide); }
+.home .rise:not([data-seen='in']) { opacity: 0; }
+.home .rise:not([data-seen='in'], [data-seen='above']) { transform: translateY(28px); }
+.home .from-left .rise:not([data-seen='in'], [data-seen='above']) { transform: translateX(-48px); }
+.home .rise.from-right:not([data-seen='in'], [data-seen='above']) { transform: translateX(48px); }
+.home .track i { transition: transform 1.6s .2s var(--glide); }
+.home .track:not([data-seen='in'], [data-seen='above']) > i { transform: scaleX(0); }
+
+/* The line runs from Watch to Learn in five seconds, and each step fades in as the line reaches it. */
+.home .steps::before { transition: transform 5s linear; }
+.home .steps li { transition: opacity 1.2s ease-out, transform 1.2s ease-out; }
+.home .steps li:nth-child(2) { transition-delay: 1.250s; }
+.home .steps li:nth-child(3) { transition-delay: 2.500s; }
+.home .steps li:nth-child(4) { transition-delay: 3.750s; }
+.home .steps:not([data-seen='in'], [data-seen='above'])::before { transform: scaleX(0); transition: none; }
+.home .steps:not([data-seen='in'], [data-seen='above']) li { opacity: 0; transform: translateX(-20px); transition: none; }
+@media (max-width: 860px) {
+  .home .steps:not([data-seen='in'], [data-seen='above'])::before { transform: scaleY(0); }
+  .home .steps:not([data-seen='in'], [data-seen='above']) li { transform: translateY(-16px); }
+}
+
+/* Faint photos of people at work. Text sits on the plain side of each one. */
+.home :is(.hero, .how, .learning, .about) { position: relative; isolation: isolate; overflow: hidden; }
+.home .hero .backdrop { opacity: .4; object-position: 60% 40%; mask-image: linear-gradient(90deg, #0005, #000 55%); }
+.home :is(.how, .about) .backdrop { left: auto; right: 0; width: 66%; mask-image: linear-gradient(90deg, #0000, #000 45%); }
+.home .how .backdrop { opacity: .3; object-position: 30% 35%; }
+.home .learning .backdrop { left: -25%; width: 125%; max-width: none; opacity: .4; object-position: 60% 25%; mask-image: linear-gradient(90deg, #0004 20%, #000 60%); }
+.home .about .backdrop { opacity: .32; object-position: 50% 30%; }
+@media (max-width: 860px) {
+  .home :is(.hero, .how, .learning, .about) .backdrop { inset: 0; width: 100%; opacity: .2; mask-image: none; }
+}
+.home .foot small { flex-basis: 100%; font-size: 13px; color: #9dbcac; }

@@ -1,7 +1,7 @@
 # web
 
 Manager dashboard (:5173): React, Vite and TypeScript, with Astryx components and Recharts. Pages:
-Today's prices, Lessons, Learning curve.
+a public home page (`/`), then Today's prices (`/today`), Lessons, Learning curve and, for managers, Accounts behind sign-in.
 
 - **Owner:** B
 

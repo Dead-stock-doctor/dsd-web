@@ -24,5 +24,37 @@ const AGENTS: Record<string, string> = {
 
 export const agentName = (agent: string | null) => (agent ? (AGENTS[agent] ?? agent) : 'Unknown')
 
+/**
+ * The bandit's reason names the price it asked for. The rules never raise a price, so the
+ * decision can be lower; without this line the two numbers look like a mistake.
+ */
+export function heldNote(reason: string, price: number): string | null {
+  const asked = Number(/^Mark down \d+% to Rs (\d+(?:\.\d+)?)/.exec(reason)?.[1])
+  return asked > price ? `Stays at ${rupees(price)}: a price is never raised again.` : null
+}
+
+const WEATHER: Record<string, string> = { rain: 'rainy day', hot: 'hot day', clear: 'clear day' }
+
+/** "dairy | 6-12h to expiry | rain | event=none | payday=no" as words; unknown parts stay as they are. */
+export function situation(text: string): string {
+  const parts = text.split(' | ').flatMap((part) => {
+    if (part === 'event=none' || part === 'payday=no') return []
+    if (part === 'payday=yes') return ['payday']
+    if (part.startsWith('event=')) return [part.slice('event='.length)]
+    return [WEATHER[part] ?? part.replace(/^(\d+)-(\d+)h to expiry$/, '$1 to $2 hours left')]
+  })
+  const words = parts.join(', ')
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+export function timeLeft(hours: number): string {
+  if (hours <= 0) return 'expired'
+  return hours < 48 ? `${Math.round(hours)} h left` : `${Math.round(hours / 24)} days left`
+}
+
+export function average(values: number[]): number | null {
+  return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null
+}
+
 /** Mean of Beta(alpha, beta): how often the lesson has helped. */
 export const confidence = (alpha: number, beta: number) => alpha / (alpha + beta)

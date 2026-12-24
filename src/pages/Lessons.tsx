@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Badge } from '@astryxdesign/core/Badge'
 import { Button } from '@astryxdesign/core/Button'
+import { Card } from '@astryxdesign/core/Card'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { HStack } from '@astryxdesign/core/HStack'
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl'
@@ -11,15 +13,16 @@ import { Text } from '@astryxdesign/core/Text'
 import { useToast } from '@astryxdesign/core/Toast'
 import { VStack } from '@astryxdesign/core/VStack'
 import { api, type Lesson, type LessonStatus } from '../api'
-import { confidence, percent } from '../format'
-import { LoadError, Page } from '../Page'
+import { confidence, percent, situation } from '../format'
+import { LoadError, Page, Stats } from '../Page'
+import { queries } from '../queries'
 import { useUser } from '../user'
 
 const STATUS = {
-  pinned: { label: 'Pinned', variant: 'info' },
-  active: { label: 'Active', variant: 'success' },
-  candidate: { label: 'Candidate', variant: 'neutral' },
-  retired: { label: 'Retired', variant: 'warning' },
+  pinned: { label: 'Pinned', variant: 'yellow' },
+  active: { label: 'Active', variant: 'green' },
+  candidate: { label: 'Candidate', variant: 'blue' },
+  retired: { label: 'Retired', variant: 'neutral' },
 } as const
 
 const ORDER: LessonStatus[] = ['pinned', 'active', 'candidate', 'retired']
@@ -30,11 +33,11 @@ function Actions({ lesson }: { lesson: Lesson }) {
   const change = useMutation({
     mutationFn: (status: LessonStatus) => api.setLessonStatus(lesson.lesson_id, status),
     onSuccess: (updated) => {
-      showToast({ body: `${updated.lesson_id} is now ${STATUS[updated.status].label.toLowerCase()}` })
+      showToast({ body: `Lesson is now ${STATUS[updated.status].label.toLowerCase()}` })
       return queryClient.invalidateQueries({ queryKey: ['lessons'] })
     },
     onError: (error) =>
-      showToast({ type: 'error', body: `${lesson.lesson_id} was not changed. ${error.message}` }),
+      showToast({ type: 'error', body: `The lesson was not changed. ${error.message}` }),
   })
   const button = (label: string, status: LessonStatus) => (
     <Button
@@ -59,16 +62,16 @@ const columns = [
     header: 'Lesson',
     width: proportional(3),
     renderCell: (row: Lesson) => (
-      <VStack gap={1}>
+      <VStack gap={1} id={`lesson-${row.lesson_id}`}>
         <Text weight="semibold">{row.advice}</Text>
         <Text type="supporting" color="secondary">
-          {row.lesson_id}: {row.situation}
+          {situation(row.situation)}
         </Text>
-        {row.evidence && (
-          <Text type="supporting" color="secondary">
-            Evidence: {row.evidence}
+        {row.evidence.split('\n').filter(Boolean).map((line) => (
+          <Text key={line} type="supporting" color="secondary">
+            {line.charAt(0).toUpperCase() + line.slice(1)}
           </Text>
-        )}
+        ))}
       </VStack>
     ),
   },
@@ -86,7 +89,7 @@ const columns = [
       <VStack>
         <Text hasTabularNumbers>{percent(confidence(row.alpha, row.beta))}</Text>
         <Text type="supporting" color="secondary">
-          α {row.alpha}, β {row.beta}
+          {row.times_used === 0 ? 'Not tested yet' : `α ${row.alpha}, β ${row.beta}`}
         </Text>
       </VStack>
     ),
@@ -109,7 +112,22 @@ const actionColumn = {
 export function Lessons() {
   const [filter, setFilter] = useState<LessonStatus | 'all'>('all')
   const user = useUser()
-  const lessons = useQuery({ queryKey: ['lessons'], queryFn: api.lessons, refetchInterval: 15_000 })
+  const lessons = useQuery(queries.lessons)
+  const [search] = useSearchParams()
+  const shown = search.get('show')
+  const isLoaded = lessons.data !== undefined
+
+  // A proposal links to the lesson it used: bring it into view and mark it.
+  useEffect(() => {
+    const row = isLoaded && shown ? document.getElementById(`lesson-${shown}`)?.closest('tr') : null
+    if (!row) return
+    row.scrollIntoView({ block: 'center' })
+    row.classList.add('row-found')
+    return () => row.classList.remove('row-found')
+  }, [isLoaded, shown])
+
+  const count = (...statuses: LessonStatus[]) =>
+    lessons.data?.filter((lesson) => statuses.includes(lesson.status)).length
   const rows = (lessons.data ?? [])
     .filter((lesson) => filter === 'all' || lesson.status === filter)
     .sort(
@@ -123,6 +141,13 @@ export function Lessons() {
       title="Lessons"
       intro="What the system learned from past days. Agents always see a pinned lesson first and never see a retired one."
     >
+      <Stats
+        items={[
+          { label: 'In use by the agents', value: count('pinned', 'active') },
+          { label: 'Waiting to be proven', value: count('candidate') },
+          { label: 'Retired', value: count('retired') },
+        ]}
+      />
       <SegmentedControl
         label="Filter by status"
         value={filter}
@@ -134,25 +159,27 @@ export function Lessons() {
         ))}
       </SegmentedControl>
       <LoadError what="lessons" error={lessons.error} />
-      {lessons.data ? (
-        <Table
-          data={rows}
-          columns={user.role === 'manager' ? [...columns, actionColumn] : columns}
-          idKey="lesson_id"
-          verticalAlign="top"
-          emptyState={
-            <EmptyState
-              isCompact
-              title={filter === 'all' ? 'No lessons yet' : 'No lessons with this status'}
-              description={
-                filter === 'all' ? 'The first ones are written after a day closes.' : undefined
-              }
-            />
-          }
-        />
-      ) : (
-        lessons.isPending && <Skeleton height={240} />
-      )}
+      <Card padding={5}>
+        {lessons.data ? (
+          <Table
+            data={rows}
+            columns={user.role === 'manager' ? [...columns, actionColumn] : columns}
+            idKey="lesson_id"
+            verticalAlign="top"
+            emptyState={
+              <EmptyState
+                isCompact
+                title={filter === 'all' ? 'No lessons yet' : 'No lessons with this status'}
+                description={
+                  filter === 'all' ? 'The first ones are written after a day closes.' : undefined
+                }
+              />
+            }
+          />
+        ) : (
+          lessons.isPending && <Skeleton height={240} />
+        )}
+      </Card>
     </Page>
   )
 }

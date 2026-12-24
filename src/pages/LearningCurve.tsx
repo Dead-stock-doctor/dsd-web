@@ -9,17 +9,20 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+import { Banner } from '@astryxdesign/core/Banner'
+import { Card } from '@astryxdesign/core/Card'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Heading } from '@astryxdesign/core/Heading'
 import { Skeleton } from '@astryxdesign/core/Skeleton'
 import { Table, pixel } from '@astryxdesign/core/Table'
 import { VStack } from '@astryxdesign/core/VStack'
-import { api, type CurvePoint } from '../api'
-import { rupees } from '../format'
-import { LoadError, Page } from '../Page'
+import type { CurvePoint } from '../api'
+import { average, rupees } from '../format'
+import { LoadError, Page, Stats } from '../Page'
+import { queries } from '../queries'
 
 const SERIES = [
-  { key: 'regret_on', name: 'Learning on', color: 'var(--color-data-categorical-blue)' },
+  { key: 'regret_on', name: 'Learning on', color: 'var(--color-accent)' },
   { key: 'regret_off', name: 'Learning off', color: 'var(--color-data-categorical-orange)' },
 ] as const
 
@@ -38,7 +41,38 @@ const columns = [
   })),
 ]
 
+/** Compared only over days that have both values, so the two averages describe the same days. */
+function compare(points: CurvePoint[]) {
+  const both = points.filter((point) => point.regret_on !== null && point.regret_off !== null)
+  const on = average(both.map((point) => point.regret_on ?? 0))
+  const off = average(both.map((point) => point.regret_off ?? 0))
+  return { days: both.length, on, off, change: on !== null && off ? (on - off) / off : null }
+}
+
+function Comparison({ points }: { points: CurvePoint[] }) {
+  const { days, on, off, change } = compare(points)
+  if (change === null)
+    return (
+      <Banner
+        status="info"
+        title="Only one of the two lines has data"
+        description="Run the 10-day experiment to compare the same days with learning on and off."
+      />
+    )
+  const result = Math.abs(change) < 0.0005 ? 'No change' : `${Math.abs(change * 100).toFixed(1)}% ${change < 0 ? 'lower' : 'higher'}`
+  return (
+    <Stats
+      items={[
+        { label: 'Regret with learning', value: result, isHighlight: change < 0 },
+        { label: `Average with learning on, ${days} days`, value: amount(on) },
+        { label: `Average with learning off, ${days} days`, value: amount(off) },
+      ]}
+    />
+  )
+}
+
 function Chart({ points }: { points: CurvePoint[] }) {
+  const series = SERIES.filter(({ key }) => points.some((point) => point[key] !== null))
   return (
     <ResponsiveContainer width="100%" height={360}>
       <LineChart data={points} margin={{ top: 8, right: 24, bottom: 24, left: 8 }}>
@@ -75,7 +109,7 @@ function Chart({ points }: { points: CurvePoint[] }) {
           height={36}
           formatter={(name) => <span style={{ color: 'var(--color-text-primary)' }}>{name}</span>}
         />
-        {SERIES.map(({ key, name, color }) => (
+        {series.map(({ key, name, color }) => (
           <Line
             key={key}
             dataKey={key}
@@ -84,7 +118,7 @@ function Chart({ points }: { points: CurvePoint[] }) {
             strokeWidth={2}
             dot={{ r: 4, fill: color, strokeWidth: 0 }}
             activeDot={{ r: 6 }}
-            isAnimationActive={false}
+            isAnimationActive={false} // it redraws the chart in script on every frame
           />
         ))}
       </LineChart>
@@ -93,7 +127,7 @@ function Chart({ points }: { points: CurvePoint[] }) {
 }
 
 export default function LearningCurve() {
-  const curve = useQuery({ queryKey: ['curve'], queryFn: api.curve, refetchInterval: 15_000 })
+  const curve = useQuery(queries.curve)
   return (
     <Page
       title="Learning curve"
@@ -109,11 +143,16 @@ export default function LearningCurve() {
       )}
       {curve.data && curve.data.length > 0 && (
         <>
-          <Chart points={curve.data} />
-          <VStack gap={3} maxWidth={400}>
-            <Heading level={2}>Regret by day</Heading>
-            <Table data={curve.data} columns={columns} idKey="sim_day" density="compact" />
-          </VStack>
+          <Comparison points={curve.data} />
+          <Card padding={5}>
+            <Chart points={curve.data} />
+          </Card>
+          <Card padding={5} maxWidth={480}>
+            <VStack gap={3}>
+              <Heading level={2}>Regret by day</Heading>
+              <Table data={curve.data} columns={columns} idKey="sim_day" density="compact" />
+            </VStack>
+          </Card>
         </>
       )}
     </Page>

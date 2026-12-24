@@ -23,6 +23,14 @@ export type Proposal = {
 
 export type Label = { batch_id: string; price: number; updated_at: string }
 
+export type Batch = {
+  batch_id: string
+  sku: string
+  name: string
+  units: number
+  hours_to_expiry: number
+}
+
 export type LessonStatus = 'candidate' | 'active' | 'pinned' | 'retired'
 
 export type Lesson = {
@@ -40,6 +48,11 @@ export type CurvePoint = { sim_day: number; regret_on: number | null; regret_off
 
 /** `signed_in` is false for the demo user, when sign-in is off. */
 export type User = { email: string; role: 'manager' | 'viewer'; signed_in: boolean }
+
+export type Account = { id: string; email: string; role: User['role']; created_at: string }
+
+/** What sign-in offers. `first`: nobody has an account yet, so the next one becomes the manager. */
+export type SignInOptions = { accounts: boolean; google: boolean; first: boolean }
 
 export const LOGIN_URL = '/api/auth/login'
 
@@ -85,6 +98,15 @@ async function request<T>(path: string, init: { method?: string; body?: unknown 
 
 export const api = {
   me: () => request<User>('/auth/me'),
+  signIn: (email: string, password: string) =>
+    request<User>('/auth/password', { method: 'POST', body: { email, password } }),
+  signUp: (email: string, password: string) =>
+    request<User>('/auth/signup', { method: 'POST', body: { email, password } }),
+  signInOptions: () => request<SignInOptions>('/auth/options'),
+  accounts: () => request<Account[]>('/auth/accounts'),
+  setRole: (id: string, role: User['role']) =>
+    request<Account>(`/auth/accounts/${encodeURIComponent(id)}`, { method: 'PATCH', body: { role } }),
+  removeAccount: (id: string) => request<void>(`/auth/accounts/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   signOut: () => request<void>('/auth/logout', { method: 'POST' }),
   pendingProposals: () => request<Proposal[]>('/inventory/proposals?status=pending'),
   autoProposals: () => request<Proposal[]>('/inventory/proposals?status=auto'),
@@ -93,6 +115,7 @@ export const api = {
       method: 'POST',
       body: overridePrice === undefined ? {} : { price: overridePrice },
     }),
+  batches: () => request<Batch[]>('/inventory/batches'),
   labels: () => request<Label[]>('/simulator/labels'),
   lessons: () => request<Lesson[]>('/memory/lessons'),
   setLessonStatus: (id: string, status: LessonStatus) =>

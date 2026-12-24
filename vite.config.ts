@@ -15,6 +15,8 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
+    // Without this, a file read halfway through a save is cached and the page goes blank.
+    watch: { awaitWriteFinish: { stabilityThreshold: 150, pollInterval: 30 } },
     proxy: {
       '/api/auth': {
         target: 'http://localhost:8001',

@@ -1,0 +1,60 @@
+import { QueryClient, notifyManager, queryOptions } from '@tanstack/react-query'
+import { ApiError, api, type User } from './api'
+
+const DEMO: User = { email: 'demo@localhost', role: 'manager', signed_in: false }
+
+/** Auth is a stretch service, so `npm run dev` works without it. The built app never does this. */
+async function loadUser(): Promise<User> {
+  try {
+    return await api.me()
+  } catch (error) {
+    const isDown = error instanceof ApiError && (error.status === 0 || error.status >= 500)
+    if (import.meta.env.DEV && isDown) return DEMO
+    throw error
+  }
+}
+
+const SLOW_MS = 15_000
+const FAST_MS = 5_000
+
+export const queries = {
+  me: queryOptions({ queryKey: ['me'], queryFn: loadUser, staleTime: 60_000, retry: false }),
+  signInOptions: queryOptions({ queryKey: ['signInOptions'], queryFn: api.signInOptions, retry: false }),
+  accounts: queryOptions({ queryKey: ['accounts'], queryFn: api.accounts, refetchInterval: SLOW_MS }),
+  proposals: queryOptions({ queryKey: ['proposals'], queryFn: api.pendingProposals, refetchInterval: FAST_MS }),
+  automatic: queryOptions({ queryKey: ['automatic'], queryFn: api.autoProposals, refetchInterval: FAST_MS }),
+  labels: queryOptions({ queryKey: ['labels'], queryFn: api.labels, refetchInterval: FAST_MS }),
+  batches: queryOptions({ queryKey: ['batches'], queryFn: api.batches, refetchInterval: FAST_MS }),
+  lessons: queryOptions({ queryKey: ['lessons'], queryFn: api.lessons, refetchInterval: SLOW_MS }),
+  curve: queryOptions({ queryKey: ['curve'], queryFn: api.curve, refetchInterval: SLOW_MS }),
+}
+
+export const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } })
+
+/** Fetches every page's data ahead, so a page slides in complete. Does nothing for a signed-out visitor. */
+export async function warmData() {
+  await queryClient.prefetchQuery(queries.me)
+  if (!queryClient.getQueryData(queries.me.queryKey)) return
+  const { proposals, automatic, labels, batches, lessons, curve } = queries
+  await Promise.all([
+    queryClient.prefetchQuery(proposals),
+    queryClient.prefetchQuery(automatic),
+    queryClient.prefetchQuery(labels),
+    queryClient.prefetchQuery(batches),
+    queryClient.prefetchQuery(lessons),
+    queryClient.prefetchQuery(curve),
+  ])
+}
+
+function isSliding() {
+  try {
+    return document.documentElement.matches(':active-view-transition')
+  } catch {
+    return false // The browser has no page transitions.
+  }
+}
+
+// Fresh data that arrives during a page slide waits for it to end: drawing a table then would drop frames.
+notifyManager.setScheduler(function schedule(flush) {
+  setTimeout(() => (isSliding() ? schedule(flush) : flush()), isSliding() ? 50 : 0)
+})

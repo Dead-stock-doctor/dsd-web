@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Banner } from '@astryxdesign/core/Banner'
 import { Heading } from '@astryxdesign/core/Heading'
+import { Skeleton } from '@astryxdesign/core/Skeleton'
 import { Text } from '@astryxdesign/core/Text'
 import { VStack } from '@astryxdesign/core/VStack'
 
@@ -17,6 +18,22 @@ export function Page({ title, intro, children }: PageProps) {
       </VStack>
       {children}
     </VStack>
+  )
+}
+
+type Stat = { label: string; value: string | number | undefined; isHighlight?: boolean }
+
+/** The headline figures of a page. An undefined value is still loading. */
+export function Stats({ items }: { items: Stat[] }) {
+  return (
+    <div className="stats">
+      {items.map(({ label, value, isHighlight }) => (
+        <div key={label} className="stat" data-highlight={isHighlight}>
+          <Text color="inherit">{label}</Text>
+          {value === undefined ? <Skeleton height={40} width={80} /> : <strong key={value}>{value}</strong>}
+        </div>
+      ))}
+    </div>
   )
 }
 

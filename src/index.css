@@ -1,2 +1,245 @@
 @import '@astryxdesign/core/reset.css';
 @import '@astryxdesign/core/astryx.css';
+
+/* Dashboard touches that no Astryx component provides. */
+.astryx-app-shell-header {
+  --color-text-primary: #fff;
+  --color-text-secondary: #c4dacf;
+  --color-neutral: #ffffff24;
+  background: #0b3d2e;
+  color: #fff;
+}
+.astryx-app-shell [role='main'] {
+  background: var(--color-background-body);
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--spacing-4);
+}
+.stat {
+  display: grid;
+  gap: var(--spacing-1);
+  align-content: space-between;
+  padding: var(--spacing-5);
+  border-radius: var(--radius-container);
+  background: var(--color-background-card);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  transition: background-color 0.4s;
+}
+.stat strong {
+  font-size: 34px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+.stat[data-highlight='true'] {
+  background: #ffd23f;
+  color: var(--color-text-primary);
+}
+.row-found > td {
+  background: #fff3c4;
+}
+
+:root {
+  --glide: cubic-bezier(0.35, 0, 0.15, 1); /* starts and lands softly */
+}
+
+/* Going to another page: the old one fades out, then the new one glides in. The bar stays put.
+   One page at a time, and no blending, because each full-page layer costs a lot without a graphics card. */
+.home .nav,
+.astryx-app-shell-header {
+  view-transition-name: site-bar;
+}
+::view-transition-group(site-bar) {
+  z-index: 1;
+}
+::view-transition-group(*),
+::view-transition-image-pair(*),
+::view-transition-new(site-bar) {
+  animation: none;
+  isolation: auto;
+  mix-blend-mode: normal;
+}
+::view-transition-old(site-bar) {
+  display: none;
+}
+::view-transition-old(root) {
+  animation: page-out 0.35s ease-in both;
+}
+::view-transition-new(root) {
+  animation: page-in 0.9s 0.3s var(--glide) both;
+}
+:root[data-direction='back'] {
+  --page-shift: -1;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--page-shift, 1) * -6%));
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--page-shift, 1) * 14%));
+  }
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Sign-in: people on one side, the form on the other. */
+.login {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  min-height: 100dvh;
+  background: #fff;
+  color: var(--color-text-primary);
+}
+.login-side {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(24px, 4vw, 56px);
+  background: #0b3d2e;
+  color: #fff;
+}
+.login-side .backdrop {
+  opacity: 0.5;
+  object-position: 28% 30%;
+}
+.login-side::after {
+  content: '';
+  position: absolute;
+  inset: 40% 0 0;
+  z-index: -1;
+  background: linear-gradient(#0b3d2e00, #0b3d2ee6);
+}
+.login-side p {
+  margin-bottom: 20px;
+  color: #fff;
+  max-width: 16ch;
+  font-size: clamp(32px, 3.8vw, 52px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+/* Close to the corner, while the words below keep the wider margin. */
+.login-logo {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+}
+.login-side small {
+  color: #c4dacf;
+  font-size: 13px;
+}
+.login-form {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 40px 24px;
+}
+.login-form > div {
+  display: grid;
+  gap: 20px;
+  width: min(380px, 100%);
+}
+.login-form > div > * {
+  animation: login-in 0.9s var(--glide) backwards;
+}
+.login-form > div > :nth-child(2) {
+  animation-delay: 0.1s;
+}
+.login-form > div > :nth-child(n + 3) {
+  animation-delay: 0.2s;
+}
+@keyframes login-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.login-form h1 {
+  font-size: 36px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.login-form p {
+  color: var(--color-text-secondary);
+  line-height: 1.55;
+}
+.login-form a {
+  color: #0f7a50;
+  font-weight: 600;
+}
+.password-form {
+  display: grid;
+  gap: 16px;
+}
+.or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+.or::before,
+.or::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid #d5ded9;
+}
+/* Google's own button style: white, grey outline, the four-colour G. */
+.google-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 52px;
+  border: 1px solid #747775;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f1f1f;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.google-button:hover {
+  background: #f2f6f3;
+}
+.google-button:focus-visible {
+  outline: 3px solid #0f7a50;
+  outline-offset: 3px;
+}
+@media (max-width: 860px) {
+  .login {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .login-side {
+    min-height: 34dvh;
+  }
+}
+
+.view-only {
+  max-width: 1200px;
+  margin: 0 auto 24px;
+}
+@media (max-width: 700px) {
+  .who {
+    display: none;
+  }
+}

@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "theme": "astryx theme build src/theme/freshTheme.ts",
     "test": "vitest run"
   },
   "dependencies": {
