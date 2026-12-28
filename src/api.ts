@@ -27,8 +27,11 @@ export type Batch = {
   batch_id: string
   sku: string
   name: string
+  category: string
   units: number
+  list_price: number
   hours_to_expiry: number
+  status: 'active' | 'sold_out' | 'expired'
 }
 
 /** A loyalty offer or a bulk deal for a café, as the orchestrator tracks it. */
@@ -52,6 +55,9 @@ export type Lesson = {
   lesson_id: string
   situation: string
   advice: string
+  /** A fraction; null when the lesson is not about a discount. */
+  suggested_discount: number | null
+  category: string | null
   evidence: string
   alpha: number
   beta: number
@@ -125,6 +131,14 @@ export const api = {
   signOut: () => request<void>('/auth/logout', { method: 'POST' }),
   pendingProposals: () => request<Proposal[]>('/inventory/proposals?status=pending'),
   autoProposals: () => request<Proposal[]>('/inventory/proposals?status=auto'),
+  /** Every price a manager settled, as proposed or changed. */
+  managerProposals: async () =>
+    (
+      await Promise.all([
+        request<Proposal[]>('/inventory/proposals?status=approved'),
+        request<Proposal[]>('/inventory/proposals?status=overridden'),
+      ])
+    ).flat(),
   approve: (proposalId: string, overridePrice?: number) =>
     request<Proposal>(`/inventory/proposals/${encodeURIComponent(proposalId)}/approve`, {
       method: 'POST',

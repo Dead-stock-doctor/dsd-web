@@ -74,7 +74,7 @@ export function Shelf() {
           <g transform={`translate(${sticker.join(' ')})`}>
             <g className="sticker" style={{ animationDelay: `${500 + i * 260}ms` }}>
               <circle cy="3" r="33" fill="#06281d" opacity=".35" />
-              <circle r="33" fill="#ffd23f" />
+              <circle r="33" fill="var(--sticker)" />
               <text y="3" textAnchor="middle" className="off">{off}</text>
               <text y="18" textAnchor="middle" className="off-word">off</text>
             </g>

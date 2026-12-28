@@ -55,7 +55,7 @@ export function App() {
                 <span className="who">
                   <Text type="supporting" color="secondary">{user.email}</Text>
                 </span>
-                <Button label="Sign out" variant="ghost" size="sm" clickAction={signOut} />
+                <Button label="Sign out" variant="ghost" clickAction={signOut} />
               </HStack>
             )
           }

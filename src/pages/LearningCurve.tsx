@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
   Legend,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -11,22 +11,23 @@ import {
 } from 'recharts'
 import { Banner } from '@astryxdesign/core/Banner'
 import { Card } from '@astryxdesign/core/Card'
-import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Heading } from '@astryxdesign/core/Heading'
 import { Skeleton } from '@astryxdesign/core/Skeleton'
 import { Table, pixel } from '@astryxdesign/core/Table'
+import { Text } from '@astryxdesign/core/Text'
 import { VStack } from '@astryxdesign/core/VStack'
 import type { CurvePoint } from '../api'
 import { average, rupees } from '../format'
-import { LoadError, Page, Stats } from '../Page'
+import { LoadError, Page, type Stat } from '../Page'
+import { PictureNote } from '../PictureNote'
 import { queries } from '../queries'
 
 const SERIES = [
   { key: 'regret_on', name: 'Learning on', color: 'var(--color-accent)' },
-  { key: 'regret_off', name: 'Learning off', color: 'var(--color-data-categorical-orange)' },
+  { key: 'regret_off', name: 'Learning off', color: '#c2417c' },
 ] as const
 
-const AXIS = { fill: 'var(--color-text-secondary)', fontSize: 12 }
+const AXIS = { fill: 'var(--color-text-secondary)', fontSize: 14 }
 const GRID = 'var(--color-border)'
 
 const amount = (value: number | null) => (value === null ? '–' : rupees(value))
@@ -49,33 +50,43 @@ function compare(points: CurvePoint[]) {
   return { days: both.length, on, off, change: on !== null && off ? (on - off) / off : null }
 }
 
-function Comparison({ points }: { points: CurvePoint[] }) {
+const measured = (points: CurvePoint[]) =>
+  points.flatMap(({ sim_day, regret_on }) => (regret_on === null ? [] : [{ day: sim_day, missed: regret_on }]))
+
+function headline(points: CurvePoint[]): Stat[] {
   const { days, on, off, change } = compare(points)
-  if (change === null)
-    return (
-      <Banner
-        status="info"
-        title="Only one of the two lines has data"
-        description="Run the 10-day experiment to compare the same days with learning on and off."
-      />
-    )
-  const result = Math.abs(change) < 0.0005 ? 'No change' : `${Math.abs(change * 100).toFixed(1)}% ${change < 0 ? 'lower' : 'higher'}`
-  return (
-    <Stats
-      items={[
-        { label: 'Regret with learning', value: result, isHighlight: change < 0 },
-        { label: `Average with learning on, ${days} days`, value: amount(on) },
-        { label: `Average with learning off, ${days} days`, value: amount(off) },
-      ]}
-    />
-  )
+  if (change !== null) {
+    const isSame = Math.abs(change) < 0.0005
+    const result = isSame ? 'No change' : `${Math.abs(change * 100).toFixed(1)}% ${change < 0 ? 'lower' : 'higher'}`
+    return [
+      { label: 'Regret with learning', value: result },
+      { label: `Average with learning on, ${days} days`, value: amount(on) },
+      { label: `Average with learning off, ${days} days`, value: amount(off) },
+    ]
+  }
+  const missed = measured(points).map((point) => point.missed)
+  if (missed.length === 0) return []
+  return [
+    { label: 'Best day', value: rupees(Math.min(...missed)) },
+    { label: 'Average per day', value: amount(average(missed)) },
+    { label: 'Hardest day', value: rupees(Math.max(...missed)) },
+  ]
 }
 
-function Chart({ points }: { points: CurvePoint[] }) {
+/** The chart in one sentence. */
+function summary(points: CurvePoint[]): string {
+  const days = measured(points).sort((a, b) => a.missed - b.missed)
+  const [best, worst] = [days[0], days.at(-1)]
+  if (!best || !worst) return 'Money missed each day'
+  if (best === worst) return `Day ${best.day}: ${rupees(best.missed)} missed`
+  return `Day ${best.day} was the best day: only ${rupees(best.missed)} missed. Day ${worst.day} was the hardest, at ${rupees(worst.missed)}.`
+}
+
+function Chart({ points, label }: { points: CurvePoint[]; label: string }) {
   const series = SERIES.filter(({ key }) => points.some((point) => point[key] !== null))
   return (
     <ResponsiveContainer width="100%" height={360}>
-      <LineChart data={points} margin={{ top: 8, right: 24, bottom: 24, left: 8 }}>
+      <AreaChart aria-label={label} data={points} margin={{ top: 8, right: 24, bottom: 24, left: 8 }}>
         <CartesianGrid vertical={false} stroke={GRID} />
         <XAxis
           dataKey="sim_day"
@@ -110,18 +121,20 @@ function Chart({ points }: { points: CurvePoint[] }) {
           formatter={(name) => <span style={{ color: 'var(--color-text-primary)' }}>{name}</span>}
         />
         {series.map(({ key, name, color }) => (
-          <Line
+          <Area
             key={key}
             dataKey={key}
             name={name}
             stroke={color}
-            strokeWidth={2}
-            dot={{ r: 4, fill: color, strokeWidth: 0 }}
-            activeDot={{ r: 6 }}
+            strokeWidth={3}
+            fill={color}
+            fillOpacity={0.14}
+            dot={{ r: 6, fill: color, fillOpacity: 1, stroke: '#fff', strokeWidth: 2 }}
+            activeDot={{ r: 8 }}
             isAnimationActive={false} // it redraws the chart in script on every frame
           />
         ))}
-      </LineChart>
+      </AreaChart>
     </ResponsiveContainer>
   )
 }
@@ -132,21 +145,36 @@ export default function LearningCurve() {
     <Page
       title="Learning curve"
       intro="Regret is the money lost each day compared with the best price we could have set. Lower is better."
+      photo="harvest"
+      stats={curve.data && headline(curve.data)}
     >
       <LoadError what="the learning curve" error={curve.error} />
       {curve.isPending && <Skeleton height={360} />}
       {curve.data?.length === 0 && (
-        <EmptyState
+        <PictureNote
+          skus={['TOMATO', 'BANANA', 'SPINACH']}
           title="No results yet"
-          description="Close a simulated day or run the 10-day experiment to draw the curve."
+          text="Close a simulated day or run the 10-day experiment to draw the curve."
         />
       )}
       {curve.data && curve.data.length > 0 && (
         <>
-          <Comparison points={curve.data} />
           <Card padding={5}>
-            <Chart points={curve.data} />
+            <VStack gap={4}>
+              <VStack gap={1}>
+                <Heading level={2}>{summary(curve.data)}</Heading>
+                <Text color="secondary">Money missed each day. A lower point is a better day.</Text>
+              </VStack>
+              <Chart points={curve.data} label={`Money missed each day. ${summary(curve.data)} The table below has every number.`} />
+            </VStack>
           </Card>
+          {compare(curve.data).change === null && (
+            <Banner
+              status="info"
+              title="Only one of the two lines has data"
+              description="Run the 10-day experiment to compare the same days with learning on and off."
+            />
+          )}
           <Card padding={5} maxWidth={480}>
             <VStack gap={3}>
               <Heading level={2}>Regret by day</Heading>

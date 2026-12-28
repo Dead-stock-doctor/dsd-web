@@ -1,0 +1,356 @@
+/* Today's prices: the parts no Astryx component provides. Colours match the home page. */
+.approvals,
+.board,
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Proposals */
+.approvals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+  gap: var(--spacing-5);
+}
+.approval {
+  --size-element-lg: 44px;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--color-background-card);
+  box-shadow: 0 12px 32px #14532d1a;
+}
+.approval-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 56px 24px 24px;
+  background: var(--food);
+}
+.price-tag {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--sticker);
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+.approval-body {
+  display: grid;
+  gap: var(--spacing-3);
+  align-content: start;
+  padding: var(--spacing-5);
+}
+.price-change {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.price-change s {
+  color: var(--color-text-secondary);
+  font-size: 20px;
+}
+.price-change strong {
+  font-size: 40px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.time-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+.time-left[data-urgent='true'] {
+  color: #b3261e;
+}
+/* The day: one line per product */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+/* The key and the chart take their colours from here. */
+.mark,
+.legend i {
+  --mark: var(--color-accent);
+}
+:is(.mark, .legend i)[data-by='manager'] {
+  --mark: #fff;
+}
+:is(.mark, .legend i)[data-kind='kept'] {
+  --mark: #7d9388;
+}
+.legend i {
+  width: 18px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--mark);
+}
+.legend i[data-kind='kept'] {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.day {
+  --day: 860px;
+  --item: 220px;
+  --price: 88px;
+  overflow-x: auto;
+}
+.day-hours {
+  position: relative;
+  height: 24px;
+  grid-column: 2;
+  margin-inline: 36px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.day-hours span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.day-row {
+  display: grid;
+  grid-template-columns: var(--item) minmax(0, 1fr) var(--price);
+  align-items: center;
+  min-width: var(--day);
+  min-height: 64px;
+  border-top: 1px solid var(--color-border);
+}
+.day-row:first-child {
+  min-height: 0;
+  border: 0;
+}
+.day-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.day-item svg {
+  flex: none;
+}
+.day-track {
+  position: relative;
+  height: 44px;
+  margin-inline: 36px;
+}
+.day-track::before {
+  content: '';
+  position: absolute;
+  inset: 21px -20px auto;
+  height: 2px;
+  border-radius: 2px;
+  background: #dde8c8;
+}
+.mark {
+  position: absolute;
+  top: 0;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  transform: translateX(-50%);
+}
+.mark span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--mark);
+  box-shadow: 0 0 0 2px var(--color-background-card);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: transform 0.4s var(--glide);
+}
+.mark[data-by='manager'] span {
+  color: var(--deep);
+}
+.mark[data-kind='kept'] span {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border-radius: 50%;
+}
+/* A manager's price is a white tag with a dark edge, so it differs by more than its colour. */
+.mark[data-by='manager']:not([data-kind='kept']) span,
+.legend i[data-by='manager'] {
+  box-shadow: inset 0 0 0 2px var(--deep), 0 0 0 2px var(--color-background-card);
+}
+.mark:hover span {
+  transform: translateY(-2px);
+}
+.mark[aria-pressed='true'] span {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
+}
+.mark:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 0;
+  border-radius: 10px;
+}
+.day-price {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.day-price strong {
+  display: block;
+  font-size: 18px;
+}
+.day-why {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--spacing-5);
+  align-items: start;
+  padding: var(--spacing-5);
+  border-radius: 20px;
+  background: var(--mint);
+}
+.day-why[data-chosen='true'] > * {
+  animation: settle 0.7s var(--glide) backwards;
+}
+
+/* The shelf */
+.board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  grid-auto-rows: 208px;
+  overflow: hidden;
+  border-radius: 28px;
+  /* Drawn behind the items, so a half-empty shelf still runs to the end. */
+  background: repeating-linear-gradient(#f1f6e3 0 116px, #fff 116px 126px, #e6f0d2 126px 208px);
+}
+.board li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  grid-template-rows: 116px 92px;
+  align-items: end;
+}
+.board li::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 116px;
+  background: var(--food);
+}
+.board .product-art {
+  position: relative;
+  /* The drawings stand on y = 88 of 96, so this puts them on the plank. */
+  transform: translateY(8px);
+}
+.shelf-label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 0 8px;
+  place-self: stretch;
+  align-content: center;
+  padding: 10px 14px 0;
+  font-variant-numeric: tabular-nums;
+}
+.shelf-label > :first-child {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shelf-label strong {
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+.shelf-label s {
+  color: var(--color-text-secondary);
+}
+.sticker {
+  position: absolute;
+  top: 18px;
+  right: 14px;
+  display: grid;
+  place-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--sticker);
+  color: var(--color-text-primary);
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+  rotate: -8deg;
+}
+.sticker small {
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .approval {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* A short strip, so the price and the button are close to the top. */
+  .approval-art {
+    padding: 6px 20px;
+    justify-items: end;
+  }
+  .approval-art .product-art {
+    width: 64px;
+    height: 64px;
+  }
+  .price-tag {
+    top: 50%;
+    left: 20px;
+    translate: 0 -50%;
+  }
+  .day-why {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The product stays in view while the hours scroll sideways. */
+  .day {
+    --day: 760px;
+    --item: 92px;
+  }
+  .day-item {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    display: grid;
+    gap: 2px;
+    padding-block: 8px;
+    background: var(--color-background-card);
+    font-size: 14px;
+    line-height: 1.25;
+  }
+  .day-item > :last-child {
+    font-size: inherit;
+    line-height: inherit;
+  }
+  .board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

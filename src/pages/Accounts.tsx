@@ -9,7 +9,7 @@ import { Table, pixel, proportional } from '@astryxdesign/core/Table'
 import { Text } from '@astryxdesign/core/Text'
 import { useToast } from '@astryxdesign/core/Toast'
 import { api, type Account, type User } from '../api'
-import { LoadError, Page, Stats } from '../Page'
+import { LoadError, Page } from '../Page'
 import { queries } from '../queries'
 import { useUser } from '../user'
 
@@ -45,10 +45,10 @@ function Actions({ account }: { account: Account }) {
     return (
       <HStack gap={2}>
         <Button
-          label="Yes, remove" variant="destructive" size="sm" isLoading={remove.isPending}
+          label="Yes, remove" variant="destructive" isLoading={remove.isPending}
           onClick={() => remove.mutate()}
         />
-        <Button label="Keep" size="sm" isDisabled={remove.isPending} onClick={() => setIsRemoving(false)} />
+        <Button label="Keep" isDisabled={remove.isPending} onClick={() => setIsRemoving(false)} />
       </HStack>
     )
   }
@@ -57,9 +57,9 @@ function Actions({ account }: { account: Account }) {
     <HStack gap={2}>
       <Button
         label={isManager ? 'Make view only' : 'Approve as manager'} variant={isManager ? 'secondary' : 'primary'}
-        size="sm" isLoading={change.isPending} onClick={() => change.mutate(isManager ? 'viewer' : 'manager')}
+        isLoading={change.isPending} onClick={() => change.mutate(isManager ? 'viewer' : 'manager')}
       />
-      <Button label="Remove" size="sm" isDisabled={change.isPending} onClick={() => setIsRemoving(true)} />
+      <Button label="Remove" isDisabled={change.isPending} onClick={() => setIsRemoving(true)} />
     </HStack>
   )
 }
@@ -68,8 +68,13 @@ const columns = [
   {
     key: 'email',
     header: 'Email',
-    width: proportional(2),
-    renderCell: (row: Account) => <Text weight="semibold">{row.email}</Text>,
+    width: proportional(2, { minWidth: 260 }),
+    renderCell: (row: Account) => (
+      <HStack gap={3} vAlign="center">
+        <span className="initial" data-role={row.role} aria-hidden>{row.email.charAt(0).toUpperCase()}</span>
+        <Text weight="semibold">{row.email}</Text>
+      </HStack>
+    ),
   },
   {
     key: 'role',
@@ -89,7 +94,7 @@ const columns = [
   {
     key: 'actions',
     header: 'Change',
-    width: pixel(270),
+    width: pixel(320),
     renderCell: (row: Account) => <Actions account={row} />,
   },
 ]
@@ -101,13 +106,12 @@ export function Accounts() {
     <Page
       title="Accounts"
       intro="New people can only view. Approve someone as a manager only if you know the email is really theirs: sign-up does not check it."
+      photo="poultry"
+      stats={[
+        { label: 'Managers, who can approve prices', value: count('manager') },
+        { label: 'View only', value: count('viewer') },
+      ]}
     >
-      <Stats
-        items={[
-          { label: 'Managers, who can approve prices', value: count('manager') },
-          { label: 'View only', value: count('viewer') },
-        ]}
-      />
       <LoadError what="accounts" error={accounts.error} />
       <Card padding={5}>
         {accounts.data ? (

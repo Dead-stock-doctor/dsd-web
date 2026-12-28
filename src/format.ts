@@ -11,10 +11,17 @@ export const rupees = (value: number) => rupeeFormat.format(value)
 
 export const percent = (fraction: number) => `${Math.round(fraction * 100)}%`
 
+/** "50% off", or "full price" for none. */
+export const discount = (fraction: number) => (fraction > 0 ? `${percent(fraction)} off` : 'full price')
+
+export const sentence = (words: string) => words.charAt(0).toUpperCase() + words.slice(1)
+
+/** Whether a price went down by enough to show. */
+export const isReduced = (from: number, to: number) => from > 0 && 1 - to / from > 0.0005
+
 /** The total discount from the original price, for example "20% off". */
 export function cut(from: number, to: number): string {
-  const fraction = from > 0 ? 1 - to / from : 0
-  return fraction > 0.0005 ? `${percent(fraction)} off` : 'no change'
+  return isReduced(from, to) ? `${percent(1 - to / from)} off` : 'no change'
 }
 
 const AGENTS: Record<string, string> = {
@@ -66,8 +73,7 @@ export function situation(text: string): string {
     if (part.startsWith('event=')) return [part.slice('event='.length)]
     return [WEATHER[part] ?? part.replace(/^(\d+)-(\d+)h to expiry$/, '$1 to $2 hours left')]
   })
-  const words = parts.join(', ')
-  return words.charAt(0).toUpperCase() + words.slice(1)
+  return sentence(parts.join(', '))
 }
 
 export function timeLeft(hours: number): string {

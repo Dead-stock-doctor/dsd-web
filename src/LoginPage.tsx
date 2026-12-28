@@ -9,6 +9,7 @@ import { Backdrop, PHOTO_CREDIT } from './Backdrop'
 import { Logo } from './Logo'
 import { queries } from './queries'
 import { RouterLink } from './RouterLink'
+import { useTitle } from './title'
 
 /** Codes the auth service puts in /today?sign_in= when Google sends the browser back. */
 const PROBLEMS: Record<string, string> = {
@@ -101,6 +102,7 @@ export function Login({ problem, isOff = false, isNew = false }: LoginProps) {
   const [search] = useSearchParams()
   const [hasTriedGoogle, setHasTriedGoogle] = useState(false)
   const options = useQuery(queries.signInOptions)
+  useTitle(isNew ? 'Create account' : 'Sign in')
   const message = problem ?? PROBLEMS[search.get('sign_in') ?? '']
   let intro = 'See today’s prices and what the store has learned.'
   if (isNew) {

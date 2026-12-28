@@ -1,12 +1,47 @@
 @import '@astryxdesign/core/reset.css';
 @import '@astryxdesign/core/astryx.css';
 
+:root {
+  --deep: #14532d;
+  --sticker: #d9f24f;
+  --mint: #e8f5c8;
+}
+
+/* A soft colour behind each kind of food. The name is always there too. */
+[data-food] {
+  --food: var(--mint);
+}
+[data-food='dairy'] {
+  --food: #d9e9fa;
+}
+[data-food='bakery'] {
+  --food: #fce6c8;
+}
+[data-food='produce'] {
+  --food: #dcefbe;
+}
+[data-food='meat'] {
+  --food: #fbdad6;
+}
+[data-food='pantry'] {
+  --food: #e8e0f4;
+}
+.food-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: max-content;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--food);
+}
+
 /* Dashboard touches that no Astryx component provides. */
 .astryx-app-shell-header {
   --color-text-primary: #fff;
   --color-text-secondary: #c4dacf;
   --color-neutral: #ffffff24;
-  background: #0b3d2e;
+  background: var(--deep);
   color: #fff;
 }
 .astryx-app-shell [role='main'] {
@@ -36,11 +71,122 @@
   color: var(--color-text-primary);
 }
 .stat[data-highlight='true'] {
-  background: #ffd23f;
+  background: var(--sticker);
   color: var(--color-text-primary);
 }
-.row-found > td {
-  background: #fff3c4;
+/* On a phone or any touch screen: controls a finger can hit, and text that reads at arm's length. */
+@media (max-width: 860px), (pointer: coarse) {
+  .astryx-app-shell {
+    --size-element-sm: 44px;
+    --size-element-md: 44px;
+    --size-element-lg: 44px;
+    --text-body-size: 16px;
+    --text-label-size: 16px;
+    --text-supporting-size: 14px;
+  }
+  .lesson-filter {
+    --size-element-md: 52px; /* each choice is 8px shorter than the control */
+  }
+}
+/* "Earlier days" and "What the agent wrote": the line of text alone is too thin to hit. */
+:is(.lesson, .approval, .day-why) button[aria-expanded] {
+  min-height: var(--size-element-md);
+}
+/* A page title on green, with a faint photo behind it. */
+.band {
+  --color-text-primary: #fff;
+  --color-text-secondary: #d3e5db;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-6);
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: 28px;
+  background: var(--deep);
+  color: #fff;
+}
+.band .backdrop {
+  opacity: 0.62;
+  object-position: 50% 88%;
+}
+.band .team {
+  object-position: 50% 32%;
+}
+.band .farmer {
+  object-position: 50% 45%;
+}
+.band .harvest {
+  object-position: 50% 42%;
+}
+.band .poultry {
+  object-position: 50% 30%;
+}
+/* Darkens the photo where the words are. It comes after the photo, so it paints over it. */
+.band::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #14532df2 10%, #14532dcc 50%, #14532d33);
+}
+.band p {
+  max-width: 68ch;
+}
+.band h1:focus {
+  outline: none; /* focused by script after a page change, never by Tab */
+}
+.band h1 {
+  font-size: clamp(30px, 3.4vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.band .stat {
+  border-color: #ffffff2e;
+  background: #14532dcc;
+}
+.band .stat[data-highlight='true'] {
+  --color-text-primary: #10231b;
+  background: var(--sticker);
+}
+/* What a part of a page says when it has nothing to show. */
+.picture-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-5);
+  padding: var(--spacing-5) var(--spacing-6);
+  border-radius: 24px;
+  background: var(--mint);
+}
+.picture-note > span {
+  display: flex;
+  gap: 4px;
+}
+/* Who made a proposal: one colour per agent on every page. */
+.agent {
+  --agent: var(--color-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--agent) 12%, #fff);
+}
+.agent svg {
+  color: var(--agent);
+}
+.agent[data-agent='bundle'] {
+  --agent: #7a4fc4;
+}
+.agent[data-agent='loyalty'] {
+  --agent: #c2417c;
+}
+.agent[data-agent='b2b'] {
+  --agent: #b45f06;
 }
 
 :root {
@@ -88,6 +234,31 @@
   }
 }
 
+/* For people who turned animations off: nothing travels or loops, and a new page only fades in.
+   Windows often reports this over Remote Desktop. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+  :root:root {
+    --page-shift: 0;
+  }
+  ::view-transition-old(root) {
+    animation: none;
+    display: none;
+  }
+  ::view-transition-new(root) {
+    animation: page-in 0.4s ease-out both;
+  }
+}
+
 .backdrop {
   position: absolute;
   inset: 0;
@@ -113,7 +284,7 @@
   flex-direction: column;
   justify-content: flex-end;
   padding: clamp(24px, 4vw, 56px);
-  background: #0b3d2e;
+  background: var(--deep);
   color: #fff;
 }
 .login-side .backdrop {
@@ -125,7 +296,7 @@
   position: absolute;
   inset: 40% 0 0;
   z-index: -1;
-  background: linear-gradient(#0b3d2e00, #0b3d2ee6);
+  background: linear-gradient(#14532d00, #14532de6);
 }
 .login-side p {
   margin-bottom: 20px;
@@ -158,7 +329,7 @@
   width: min(380px, 100%);
 }
 .login-form > div > * {
-  animation: login-in 0.9s var(--glide) backwards;
+  animation: settle 0.9s var(--glide) backwards;
 }
 .login-form > div > :nth-child(2) {
   animation-delay: 0.1s;
@@ -166,7 +337,7 @@
 .login-form > div > :nth-child(n + 3) {
   animation-delay: 0.2s;
 }
-@keyframes login-in {
+@keyframes settle {
   from {
     opacity: 0;
     transform: translateY(16px);
@@ -182,7 +353,7 @@
   line-height: 1.55;
 }
 .login-form a {
-  color: #0f7a50;
+  color: var(--color-accent);
   font-weight: 600;
 }
 .password-form {
@@ -221,7 +392,7 @@
   background: #f2f6f3;
 }
 .google-button:focus-visible {
-  outline: 3px solid #0f7a50;
+  outline: 3px solid var(--color-accent);
   outline-offset: 3px;
 }
 @media (max-width: 860px) {
@@ -234,6 +405,27 @@
   }
 }
 
+@media (max-width: 640px) {
+  .band .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-2);
+  }
+  .band {
+    gap: var(--spacing-3);
+    padding: 16px;
+  }
+  .band .stat {
+    --text-body-size: 14px;
+    padding: var(--spacing-2) var(--spacing-3);
+  }
+  .band .stat strong {
+    font-size: 24px;
+  }
+  .band::after {
+    background: #14532dcc;
+  }
+}
+
 .view-only {
   max-width: 1200px;
   margin: 0 auto 24px;
@@ -242,4 +434,20 @@
   .who {
     display: none;
   }
+}
+
+/* The letter beside an account. */
+.initial {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--mint);
+  font-weight: 700;
+}
+.initial[data-role='manager'] {
+  background: var(--deep);
+  color: #fff;
 }

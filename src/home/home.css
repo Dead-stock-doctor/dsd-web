@@ -2,7 +2,6 @@
 .home {
   --deep: #0b3d2e;
   --deeper: #072b20;
-  --sticker: #ffd23f;
   --mint: #e3f1e8;
   --ink: var(--color-text-primary);
   --soft: var(--color-text-secondary);
@@ -33,7 +32,7 @@ html:has(.home) { scroll-behavior: smooth; scroll-padding-top: 88px; }
   background: var(--sticker); color: #10231b; font-weight: 600; white-space: nowrap;
   transition: transform .2s var(--ease-standard), background-color .2s;
 }
-.home .cta:hover { transform: translateY(-2px); background: #ffdf70; }
+.home .cta:hover { transform: translateY(-2px); background: #e6f986; }
 .home .cta:active { transform: none; }
 .home .cta.small { min-height: 44px; padding: 0 20px; font-size: 15px; }
 .home .cta.quiet { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.500px #ffffff66; }

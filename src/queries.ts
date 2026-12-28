@@ -23,6 +23,8 @@ export const queries = {
   accounts: queryOptions({ queryKey: ['accounts'], queryFn: api.accounts, refetchInterval: SLOW_MS }),
   proposals: queryOptions({ queryKey: ['proposals'], queryFn: api.pendingProposals, refetchInterval: FAST_MS }),
   automatic: queryOptions({ queryKey: ['automatic'], queryFn: api.autoProposals, refetchInterval: FAST_MS }),
+  // Approving a price here refreshes everything at once, so this only has to catch other managers.
+  managed: queryOptions({ queryKey: ['managed'], queryFn: api.managerProposals, refetchInterval: SLOW_MS }),
   labels: queryOptions({ queryKey: ['labels'], queryFn: api.labels, refetchInterval: FAST_MS }),
   batches: queryOptions({ queryKey: ['batches'], queryFn: api.batches, refetchInterval: FAST_MS }),
   lessons: queryOptions({ queryKey: ['lessons'], queryFn: api.lessons, refetchInterval: SLOW_MS }),
@@ -36,10 +38,11 @@ export const queryClient = new QueryClient({ defaultOptions: { queries: { retry:
 export async function warmData() {
   await queryClient.prefetchQuery(queries.me)
   if (!queryClient.getQueryData(queries.me.queryKey)) return
-  const { proposals, automatic, labels, batches, lessons, offers, curve } = queries
+  const { proposals, automatic, managed, labels, batches, lessons, offers, curve } = queries
   await Promise.all([
     queryClient.prefetchQuery(proposals),
     queryClient.prefetchQuery(automatic),
+    queryClient.prefetchQuery(managed),
     queryClient.prefetchQuery(labels),
     queryClient.prefetchQuery(batches),
     queryClient.prefetchQuery(lessons),
