@@ -13,12 +13,12 @@ import { Text } from '@astryxdesign/core/Text'
 import { useToast } from '@astryxdesign/core/Toast'
 import { VStack } from '@astryxdesign/core/VStack'
 import { api, type Lesson, type LessonStatus } from '../api'
-import { confidence, discount, percent, rupees, sentence, situation } from '../format'
+import { confidence, discount, percent, rupees, situation } from '../format'
 import { LoadError, Page } from '../Page'
 import { PictureNote } from '../PictureNote'
 import { ProductArt } from '../products/ProductArt'
 import { queries } from '../queries'
-import { pastResult, type PastResult } from '../reason'
+import { evidenceText, extraAdvice, pastResult, type PastResult } from '../reason'
 import { useUser } from '../user'
 import './lessons.css'
 
@@ -80,15 +80,15 @@ function Actions({ lesson }: { lesson: Lesson }) {
 function Compare({ result }: { result: PastResult }) {
   const most = Math.max(result.earned, result.couldEarn, 1)
   const bars = [
-    { label: `We ended the day at ${discount(result.tried)}`, value: result.earned },
-    { label: `${sentence(discount(result.best))} all day would have earned`, value: result.couldEarn, isBest: true },
+    { label: 'We earned', price: `with ${discount(result.tried)} by closing`, value: result.earned },
+    { label: 'Could have earned', price: `with ${discount(result.best)} all day`, value: result.couldEarn, isBest: true },
   ]
   return (
     <div className="compare">
       <Text type="supporting" color="secondary">Day {result.day}</Text>
-      {bars.map(({ label, value, isBest }) => (
+      {bars.map(({ label, price, value, isBest }) => (
         <div key={label} className="compare-bar" data-best={isBest}>
-          <span>{label}</span>
+          <span>{label} <small>{price}</small></span>
           <strong>{rupees(value)}</strong>
           <i style={{ width: `${(value / most) * 100}%` }} />
         </div>
@@ -103,24 +103,28 @@ function LessonCard({ lesson, isFound }: { lesson: Lesson; isFound: boolean }) {
   const results = lines.flatMap((line) => pastResult(line) ?? [])
   const others = lines.filter((line) => pastResult(line) === null)
   const [latest, ...earlier] = results.toReversed()
+  const { suggested_discount: suggested } = lesson
+  const more = suggested !== null && extraAdvice(lesson)
   return (
     <li className="lesson" id={`lesson-${lesson.lesson_id}`} data-found={isFound} data-status={lesson.status} data-food={lesson.category ?? ''}>
       <div className="lesson-top">
         <ProductArt sku={PICTURE[lesson.category ?? ''] ?? ''} size={76} />
-        {lesson.suggested_discount !== null && <strong>{sentence(discount(lesson.suggested_discount))}</strong>}
-        {lesson.status === 'pinned' ? (
-          <Badge {...STATUS.pinned} icon={<Pin size={13} aria-hidden />} className="is-pinned" />
-        ) : (
-          <Badge {...STATUS[lesson.status]} />
-        )}
+        <VStack gap={1} align="start">
+          {lesson.status === 'pinned' ? (
+            <Badge {...STATUS.pinned} icon={<Pin size={13} aria-hidden />} className="is-pinned" />
+          ) : (
+            <Badge {...STATUS[lesson.status]} />
+          )}
+          <Heading level={2} className="lesson-advice" data-long={suggested === null}>
+            {suggested === null ? lesson.advice : suggested > 0 ? discount(suggested) : 'Keep full price'}
+          </Heading>
+          <Text>{situation(lesson.situation)}</Text>
+        </VStack>
       </div>
       <div className="lesson-body">
-        <VStack gap={1}>
-          <Heading level={2} className="lesson-advice">{lesson.advice}</Heading>
-          <Text type="supporting" color="secondary">{situation(lesson.situation)}</Text>
-        </VStack>
+        {more && <Text>{more}</Text>}
         {latest && <Compare result={latest} />}
-        {others.map((line) => <Text key={line} type="supporting" color="secondary">{sentence(line)}</Text>)}
+        {others.map((line) => <Text key={line}>{evidenceText(line)}</Text>)}
         {earlier.length > 0 && (
           <Collapsible defaultIsOpen={false} trigger={<Text type="supporting" color="secondary">Earlier days</Text>}>
             {earlier.map((result, i) => <Compare key={i} result={result} />)}

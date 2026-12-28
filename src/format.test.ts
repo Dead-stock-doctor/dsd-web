@@ -31,7 +31,7 @@ test('situations read as words', () => {
     'Dairy, 6 to 12 hours left, rainy day',
   )
   expect(situation('meat | 48h+ to expiry | fog | event=festival | payday=yes')).toBe(
-    'Meat, 48h+ to expiry, fog, festival, payday',
+    'Meat and fish, 48h+ to expiry, fog, festival, payday',
   )
 })
 

@@ -20,20 +20,22 @@
 }
 .lesson-top {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr;
   align-items: center;
-  gap: 14px;
-  padding: 14px 20px;
+  gap: 16px;
+  padding: 16px 20px;
   background: var(--food, var(--mint));
 }
-.lesson-top strong {
+.lesson-advice {
   font-size: 30px;
-  line-height: 1.05;
+  line-height: 1.1;
   letter-spacing: -0.03em;
 }
-.lesson-top > :last-child {
-  grid-column: 3;
-  align-self: start;
+/* Advice that is a sentence, because the lesson has no discount to name. */
+.lesson-advice[data-long='true'] {
+  font-size: 18px;
+  line-height: 1.35;
+  letter-spacing: 0;
 }
 .lesson[data-status='retired'] .lesson-top {
   background: var(--color-background-muted);
@@ -44,15 +46,10 @@
   color: #fff;
 }
 .lesson-body {
-  display: grid;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
   gap: var(--spacing-4);
   padding: 20px;
-}
-/* The card's heading, at the size of its text. */
-.lesson-advice {
-  font-size: var(--text-body-size);
-  line-height: 1.45;
 }
 /* On a phone the choices scroll sideways instead of being cut short. */
 .lesson-filter {
@@ -64,6 +61,7 @@
   }
 }
 .lesson-foot {
+  margin-top: auto; /* the buttons line up along a row of cards */
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -81,6 +79,11 @@
   gap: 4px 12px;
   font-size: var(--text-body-size);
   font-variant-numeric: tabular-nums;
+}
+.compare-bar small {
+  display: inline-block; /* moves to the next line as one piece */
+  font-size: 14px;
+  color: var(--color-text-secondary);
 }
 .compare-bar i {
   grid-column: 1 / -1;

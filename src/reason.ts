@@ -1,13 +1,5 @@
-import type { Proposal } from './api'
-import { heldNote, offerText, rupees } from './format'
-
-const FOOD: Record<string, string> = {
-  dairy: 'dairy',
-  bakery: 'baked goods',
-  produce: 'fruit and vegetables',
-  meat: 'meat and fish',
-  pantry: 'pantry items',
-}
+import type { Lesson, Proposal } from './api'
+import { discount, FOOD, heldNote, offerText, rupees, sentence } from './format'
 
 /** "0-6" as "0 to 6 hours", "24+" as "more than 24 hours". */
 const hours = (bucket: string) =>
@@ -53,4 +45,18 @@ export function pastResult(line: string): PastResult | null {
   if (!match) return null
   const [day, tried, earned, best, couldEarn] = match.slice(1).map((part) => Number(part ?? 0))
   return { day, tried: tried / 100, earned, best: best / 100, couldEarn }
+}
+
+/** Evidence without earnings names only the money missed: one amount, so it is a sentence and not bars. */
+export function evidenceText(line: string): string {
+  const match = /^Batch \S+ showed a regret of (\d+(?:\.\d+)?) with the best discount being (\d(?:\.\d+)?)\.?$/.exec(line)
+  if (!match) return sentence(line)
+  const [missed, best] = match.slice(1).map(Number)
+  return `${sentence(discount(best))} would have earned ${rupees(missed)} more on one past batch.`
+}
+
+/** The advice, unless it only repeats the discount and the situation that the card already shows. */
+export function extraAdvice({ advice, suggested_discount }: Pick<Lesson, 'advice' | 'suggested_discount'>): string | null {
+  const cut = /^When an? \w+ batch has [\d+-]+h\+? to expiry(?: and rain is present)?, mark it down (\d+)%\.?$/.exec(advice)?.[1]
+  return cut !== undefined && suggested_discount !== null && Number(cut) === Math.round(suggested_discount * 100) ? null : advice
 }

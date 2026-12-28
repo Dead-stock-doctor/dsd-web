@@ -66,6 +66,14 @@ export const offerStatus = (offer: Pick<Offer, 'status' | 'sim_day'>, today: num
     ? ({ label: 'Ended', variant: 'neutral' } as const)
     : OFFER_STATUS[offer.status]
 
+export const FOOD: Record<string, string> = {
+  dairy: 'dairy',
+  bakery: 'baked goods',
+  produce: 'fruit and vegetables',
+  meat: 'meat and fish',
+  pantry: 'pantry items',
+}
+
 const WEATHER: Record<string, string> = { rain: 'rainy day', hot: 'hot day', clear: 'clear day' }
 
 /** "dairy | 6-12h to expiry | rain | event=none | payday=no" as words; unknown parts stay as they are. */
@@ -74,7 +82,7 @@ export function situation(text: string): string {
     if (part === 'event=none' || part === 'payday=no') return []
     if (part === 'payday=yes') return ['payday']
     if (part.startsWith('event=')) return [part.slice('event='.length)]
-    return [WEATHER[part] ?? part.replace(/^(\d+)-(\d+)h to expiry$/, '$1 to $2 hours left')]
+    return [FOOD[part] ?? WEATHER[part] ?? part.replace(/^(\d+)-(\d+)h to expiry$/, '$1 to $2 hours left')]
   })
   return sentence(parts.join(', '))
 }

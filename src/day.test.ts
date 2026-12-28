@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import type { Proposal } from './api'
 import { lastDay, productDays } from './day'
-import { pastResult, plainReason } from './reason'
+import { evidenceText, extraAdvice, pastResult, plainReason } from './reason'
 
 const row = (change: Partial<Proposal>): Proposal => ({
   proposal_id: 'p', run_id: 'r', batch_id: 'B-MILK-1', sku: 'MILK-1L', current_price: 60, list_price: 60, price: 60,
@@ -64,4 +64,18 @@ test('lesson evidence is read as numbers, or left alone', () => {
   expect(pastResult(line)).toEqual({ day: 2, tried: 0.15, earned: 306, best: 0.5, couldEarn: 990.5 })
   expect(pastResult(line.replace('15% off', 'no markdown'))?.tried).toBe(0)
   expect(pastResult('A manager wrote this')).toBeNull()
+})
+
+test('evidence with only the money missed becomes a sentence', () => {
+  expect(evidenceText('Batch B-SALAD-004 showed a regret of 522.0 with the best discount being 0.4.')).toBe(
+    '40% off would have earned ₹522 more on one past batch.',
+  )
+  expect(evidenceText('a manager wrote this')).toBe('A manager wrote this')
+})
+
+test('advice shows only when it says more than the card', () => {
+  const advice = 'When a dairy batch has 6-12h to expiry and rain is present, mark it down 40%.'
+  expect(extraAdvice({ advice, suggested_discount: 0.4 })).toBeNull()
+  expect(extraAdvice({ advice, suggested_discount: 0.5 })).toBe(advice)
+  expect(extraAdvice({ advice: 'When it rains, bundle the salad.', suggested_discount: 0.4 })).not.toBeNull()
 })
