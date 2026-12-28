@@ -73,13 +73,7 @@ html:has(.home) { scroll-behavior: smooth; scroll-padding-top: 88px; }
 .home .marquee ul { flex: none; display: flex; }
 .home .marquee li { display: flex; align-items: center; gap: 14px; padding-inline: 32px; font-size: 24px; font-weight: 600; color: #2c5646; white-space: nowrap; }
 
-.home :is(.how, .rules, .learning) { padding-block: clamp(72px, 9vw, 128px); }
-.home .how { background: var(--mint); }
-.home .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 64px; position: relative; }
-.home .steps::before { content: ''; position: absolute; inset: 11px 0 auto; height: 3px; background: #0f7a50; transform-origin: left; }
-.home .steps li { position: relative; padding-top: 48px; }
-.home .steps li::before { content: ''; position: absolute; top: 0; left: 0; width: 25px; height: 25px; border-radius: 50%; background: var(--sticker); border: 5px solid #0f7a50; }
-.home .steps p { color: var(--soft); margin-top: 10px; }
+.home :is(.rules, .learning, .team) { padding-block: clamp(72px, 9vw, 128px); }
 
 .home .rules-head { max-width: 760px; }
 .home .try { display: grid; grid-template-columns: minmax(0, 1.200fr) minmax(0, 1fr); margin-top: 48px; border-radius: 28px; overflow: hidden; box-shadow: 0 24px 64px #0b3d2e24; }
@@ -108,6 +102,15 @@ html:has(.home) { scroll-behavior: smooth; scroll-padding-top: 88px; }
 .home .track i { display: block; height: 100%; border-radius: 6px; background: #9fc4b1; transform-origin: left; }
 .home .bar-row[data-best='true'] .track i { background: var(--sticker); }
 
+/* A plain list with room for the names. No photos: the people in ours are not the team. */
+.home .team ul { margin-top: 48px; }
+.home .team li { display: grid; grid-template-columns: 1.1fr 1.2fr .9fr; gap: 20px 48px; align-items: start; padding-block: 32px; border-top: 1px solid #0b3d2e26; }
+.home .team h3 { font-size: clamp(26px, 2.6vw, 34px); letter-spacing: -.02em; line-height: 1.15; }
+.home .team li span { display: block; margin-top: 6px; font-weight: 600; color: #0b6340; }
+.home .team li p { font-size: 17px; }
+.home .team-story { padding: 14px 18px; border-radius: 14px; background: var(--mint); }
+.home .team-story b { display: block; font-size: 15px; }
+
 .home .about { background: var(--sticker); padding-block: clamp(64px, 8vw, 104px); }
 .home .about .wrap { display: grid; grid-template-columns: minmax(0, 1.200fr) minmax(0, 1fr); gap: 72px; align-items: end; }
 .home .about :is(.lead, .about-note) { color: #38380f; }
@@ -130,10 +133,8 @@ html:has(.home) { scroll-behavior: smooth; scroll-padding-top: 88px; }
   .home :is(.hero, .learning, .about) .wrap, .home .try { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .home .try { gap: 0; }
   .home .try-result { min-height: 240px; }
-  .home .steps { grid-template-columns: minmax(0, 1fr); gap: 36px; margin-top: 48px; }
-  .home .steps::before { inset: 0 auto 60px 11px; width: 3px; height: auto; transform-origin: top; }
-  .home .steps li { padding: 0 0 0 48px; }
   .home .limits { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .home .team li { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 }
 
 @keyframes arrive { from { opacity: 0; transform: translateY(24px); } }
@@ -153,27 +154,13 @@ html:has(.home) { scroll-behavior: smooth; scroll-padding-top: 88px; }
 .home .track i { transition: transform 1.6s .2s var(--glide); }
 .home .track:not([data-seen='in'], [data-seen='above']) > i { transform: scaleX(0); }
 
-/* The line runs from Watch to Learn in five seconds, and each step fades in as the line reaches it. */
-.home .steps::before { transition: transform 5s linear; }
-.home .steps li { transition: opacity 1.2s ease-out, transform 1.2s ease-out; }
-.home .steps li:nth-child(2) { transition-delay: 1.250s; }
-.home .steps li:nth-child(3) { transition-delay: 2.500s; }
-.home .steps li:nth-child(4) { transition-delay: 3.750s; }
-.home .steps:not([data-seen='in'], [data-seen='above'])::before { transform: scaleX(0); transition: none; }
-.home .steps:not([data-seen='in'], [data-seen='above']) li { opacity: 0; transform: translateX(-20px); transition: none; }
-@media (max-width: 860px) {
-  .home .steps:not([data-seen='in'], [data-seen='above'])::before { transform: scaleY(0); }
-  .home .steps:not([data-seen='in'], [data-seen='above']) li { transform: translateY(-16px); }
-}
-
 /* Faint photos of people at work. Text sits on the plain side of each one. */
-.home :is(.hero, .how, .learning, .about) { position: relative; isolation: isolate; overflow: hidden; }
+.home :is(.hero, .learning, .about) { position: relative; isolation: isolate; overflow: hidden; }
 .home .hero .backdrop { opacity: .4; object-position: 60% 40%; mask-image: linear-gradient(90deg, #0005, #000 55%); }
-.home :is(.how, .about) .backdrop { left: auto; right: 0; width: 66%; mask-image: linear-gradient(90deg, #0000, #000 45%); }
-.home .how .backdrop { opacity: .3; object-position: 30% 35%; }
+.home .about .backdrop { left: auto; right: 0; width: 66%; mask-image: linear-gradient(90deg, #0000, #000 45%); }
 .home .learning .backdrop { left: -25%; width: 125%; max-width: none; opacity: .4; object-position: 60% 25%; mask-image: linear-gradient(90deg, #0004 20%, #000 60%); }
 .home .about .backdrop { opacity: .32; object-position: 50% 30%; }
 @media (max-width: 860px) {
-  .home :is(.hero, .how, .learning, .about) .backdrop { inset: 0; width: 100%; opacity: .2; mask-image: none; }
+  .home :is(.hero, .learning, .about) .backdrop { inset: 0; width: 100%; opacity: .2; mask-image: none; }
 }
 .home .foot small { flex-basis: 100%; font-size: 13px; color: #9dbcac; }

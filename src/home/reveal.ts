@@ -16,12 +16,8 @@ export function useReveal() {
       document.querySelectorAll(selector).forEach((part) => observer.observe(part))
       return observer
     }
-    // Clear of the fixed header, and a little way into view. The steps play a five-second sequence, so
-    // they wait until they are properly on screen.
-    const observers = [
-      watch('.home :is(.rise, .track)', '-80px 0px -8% 0px'),
-      watch('.home .steps', '-80px 0px -30% 0px'),
-    ]
-    return () => observers.forEach((observer) => observer.disconnect())
+    // Clear of the fixed header, and a little way into view.
+    const observer = watch('.home :is(.rise, .track)', '-80px 0px -8% 0px')
+    return () => observer.disconnect()
   }, [])
 }

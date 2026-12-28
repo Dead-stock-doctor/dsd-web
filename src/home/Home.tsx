@@ -5,35 +5,19 @@ import { RouterLink } from '../RouterLink'
 import { CLIENTS } from './clients'
 import { useReveal } from './reveal'
 import { Shelf } from './Shelf'
+import { Story } from './Story'
+import { Team } from './Team'
 import { TryRules } from './TryRules'
 import './home.css'
 
 const TAGLINE = 'Bust the rot, not the budget'
 
 const SECTIONS = [
-  { href: '#how', label: 'How it works' },
+  { href: '#story', label: 'The story' },
   { href: '#rules', label: 'Price rules' },
   { href: '#learning', label: 'Learning' },
+  { href: '#team', label: 'Team' },
   { href: '#about', label: 'About' },
-]
-
-const STEPS = [
-  {
-    title: 'Watch',
-    text: 'The Watchdog follows every batch through the day and flags the ones that will not sell in time.',
-  },
-  {
-    title: 'Propose',
-    text: 'Pricing and bundle agents each suggest a way to move the batch: a markdown, or a meal kit built around it.',
-  },
-  {
-    title: 'Decide',
-    text: 'Fixed rules check every suggestion. Small cuts go live, bigger ones wait for a manager.',
-  },
-  {
-    title: 'Learn',
-    text: 'After closing, the day is replayed at other prices. What would have earned more becomes a lesson for tomorrow.',
-  },
 ]
 
 const RULES = [
@@ -111,29 +95,16 @@ export function Home() {
               </p>
               <div className="actions">
                 <RouterLink className="cta" href="/today">Open dashboard</RouterLink>
-                <a className="cta quiet" href="#how">See how it works</a>
+                <a className="cta quiet" href="#story">Follow the story</a>
               </div>
             </div>
             <Shelf />
           </div>
         </section>
 
-        <Clients />
+        <Story />
 
-        <section id="how" className="how">
-          <Backdrop photo="farmer" />
-          <div className="wrap">
-            <h2 className="rise">One loop, every day</h2>
-            <p className="lead rise">
-              From the first warning to tomorrow&rsquo;s better price, the same four steps repeat.
-            </p>
-            <ol className="steps">
-              {STEPS.map(({ title, text }) => (
-                <li key={title}><h3>{title}</h3><p>{text}</p></li>
-              ))}
-            </ol>
-          </div>
-        </section>
+        <Clients />
 
         <section id="rules" className="rules">
           <div className="wrap">
@@ -171,7 +142,7 @@ export function Home() {
               </blockquote>
             </div>
             <figure className="replay rise from-right">
-              <figcaption>One batch of 40 cartons, replayed</figcaption>
+              <figcaption>Another batch of 40 cartons, replayed</figcaption>
               {REPLAY.map(({ label, units, earned }) => (
                 <div key={label} className="bar-row" data-best={earned === BEST}>
                   <span>{label}</span>
@@ -183,6 +154,8 @@ export function Home() {
             </figure>
           </div>
         </section>
+
+        <Team />
 
         <section id="about" className="about">
           <Backdrop photo="team" />

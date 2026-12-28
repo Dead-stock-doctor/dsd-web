@@ -1,0 +1,60 @@
+/* The scroll story. The section is tall and its stage stays put; milkDay.ts says what each point of it shows. */
+.home .story { position: relative; height: calc(100svh + (var(--scenes) - 0.3) * 85svh); scroll-margin-top: -88px; }
+.home .story-stage { position: sticky; top: 0; height: 100svh; display: flex; background: var(--ground); overflow: hidden; }
+.home .story-stage .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(32px, 5vw, 80px); align-items: center; padding: 96px 0 56px; height: 100%; }
+.home .story-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.home .captions { display: grid; align-items: center; }
+.home .caption { grid-area: 1 / 1; opacity: var(--shown); }
+.home .caption h3 { font-size: clamp(32px, 4.2vw, 56px); letter-spacing: -.03em; line-height: 1.05; text-wrap: balance; }
+.home .caption p { font-size: clamp(17px, 1.6vw, 21px); margin-top: 20px; max-width: 40ch; color: #2f4a3e; }
+.home .caption strong { display: block; margin-top: 24px; font-size: clamp(24px, 2.6vw, 34px); letter-spacing: -.02em; }
+.home .caption[data-dark] { color: #fff; }
+.home .caption[data-dark] p { color: #d3e5db; }
+
+.home .story-view { display: grid; gap: 12px; justify-self: end; width: min(100%, (100svh - 240px) * 1.08); container-type: inline-size; }
+.home .story-board { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; padding: 12px 18px; border-radius: 14px; background: #fff; color: #10231b; font-size: 17px; font-variant-numeric: tabular-nums; }
+.home .story-board b { font-size: 21px; }
+.home .story-board i { font-style: normal; }
+.home .story-day { padding: 4px 12px; border-radius: 999px; font-size: 15px; font-weight: 600; background: #e4e8e5; }
+.home .story-day[data-day='2'] { background: var(--sticker); }
+.home .story-shelf { display: block; width: 100%; height: auto; border-radius: 14px; }
+.story-shelf text { font: 700 18px Figtree, sans-serif; fill: #10231b; }
+.story-shelf .story-says text { font-size: 27px; }
+.story-shelf .story-verdict text { font-size: 30px; fill: #fff; }
+.story-shelf .story-verdict .stamp { font-size: 50px; font-weight: 800; fill: #ff8a75; }
+.story-shelf .story-lesson text { font-size: 24px; font-weight: 600; }
+.story-shelf .story-lesson .big { font-size: 34px; font-weight: 700; letter-spacing: -.02em; }
+.home .story-foot { position: absolute; inset: auto 0 14px; width: min(1200px, 100% - 40px); margin-inline: auto; font-size: 15px; color: #2f4a3e; }
+.home .story-foot[data-dark] { color: #d3e5db; }
+.home .story-foot a { display: inline-block; padding: 10px 6px; text-decoration: underline; text-underline-offset: 3px; }
+@container (max-width: 500px) {
+  .home .story-board { flex-wrap: nowrap; padding: 8px 10px; gap: 8px; font-size: 14px; white-space: nowrap; }
+  .home .story-board b { font-size: 16px; }
+  .home .story-board i { display: none; }
+  .home .story-day { font-size: 13px; padding: 3px 8px; }
+}
+@container (max-width: 300px) {
+  .home .story-board { flex-wrap: wrap; justify-content: center; }
+}
+
+@media (max-width: 860px) {
+  .home .story-stage .wrap { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 20px; padding: 88px 0 52px; }
+  .home .story-view { order: -1; justify-self: center; width: min(100%, 72svh - 230px); }
+  .home .captions { align-items: start; }
+  .home .caption h3 { font-size: clamp(25px, 7vw, 36px); }
+  .home .caption p { margin-top: 10px; font-size: 16px; line-height: 1.45; }
+  .home .caption strong { margin-top: 10px; font-size: 21px; }
+  .home .story-foot { bottom: 4px; }
+}
+
+/* Too short to hold everything at once (a phone on its side): the same words as a plain list. */
+@media (max-height: 540px) {
+  .home .story, .home .story-stage, .home .story-stage .wrap { height: auto; }
+  .home .story-stage { position: relative; background: #e3f1e8; }
+  .home .captions { gap: 32px; }
+  .home .caption { grid-area: auto; opacity: 1; }
+  .home .caption[data-dark] { color: inherit; }
+  .home .caption[data-dark] p, .home .story-foot[data-dark] { color: #2f4a3e; }
+  .home .story-view { display: none; }
+}
