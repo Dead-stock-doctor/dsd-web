@@ -12,7 +12,7 @@ type PageProps = {
   title: string
   intro: string
   photo: Photo
-  /** Headline figures, shown under the title. */
+  /** Headline figures, in one strip under the title. */
   stats?: Stat[]
   children: ReactNode
 }
@@ -23,14 +23,14 @@ export function Page({ title, intro, photo, stats, children }: PageProps) {
   useEffect(() => focusTitle(heading.current), [])
   return (
     <VStack gap={6} maxWidth={1200} style={{ marginInline: 'auto' }}>
-      <header className="band">
-        <Backdrop photo={photo} />
-        <VStack gap={1}>
+      <header className="page-head">
+        <div className="band">
+          <Backdrop photo={photo} />
           <Heading level={1} ref={heading} tabIndex={-1}>{title}</Heading>
           <Text as="p" color="secondary">
             {intro}
           </Text>
-        </VStack>
+        </div>
         {stats && stats.length > 0 && <Stats items={stats} />}
       </header>
       {children}

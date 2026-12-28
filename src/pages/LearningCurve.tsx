@@ -17,7 +17,7 @@ import { Table, pixel } from '@astryxdesign/core/Table'
 import { Text } from '@astryxdesign/core/Text'
 import { VStack } from '@astryxdesign/core/VStack'
 import type { CurvePoint } from '../api'
-import { average, rupees } from '../format'
+import { average, rupees, wholeRupees } from '../format'
 import { LoadError, Page, type Stat } from '../Page'
 import { PictureNote } from '../PictureNote'
 import { queries } from '../queries'
@@ -31,6 +31,7 @@ const AXIS = { fill: 'var(--color-text-secondary)', fontSize: 14 }
 const GRID = 'var(--color-border)'
 
 const amount = (value: number | null) => (value === null ? '–' : rupees(value))
+const wholeAmount = (value: number | null) => (value === null ? '–' : wholeRupees(value))
 
 const columns = [
   { key: 'sim_day', header: 'Day', width: pixel(80) },
@@ -60,16 +61,16 @@ function headline(points: CurvePoint[]): Stat[] {
     const result = isSame ? 'No change' : `${Math.abs(change * 100).toFixed(1)}% ${change < 0 ? 'lower' : 'higher'}`
     return [
       { label: 'Regret with learning', value: result },
-      { label: `Average with learning on, ${days} days`, value: amount(on) },
-      { label: `Average with learning off, ${days} days`, value: amount(off) },
+      { label: `Average with learning on, ${days} days`, value: wholeAmount(on) },
+      { label: `Average with learning off, ${days} days`, value: wholeAmount(off) },
     ]
   }
   const missed = measured(points).map((point) => point.missed)
   if (missed.length === 0) return []
   return [
-    { label: 'Best day', value: rupees(Math.min(...missed)) },
-    { label: 'Average per day', value: amount(average(missed)) },
-    { label: 'Hardest day', value: rupees(Math.max(...missed)) },
+    { label: 'Best day', value: wholeRupees(Math.min(...missed)) },
+    { label: 'Average per day', value: wholeAmount(average(missed)) },
+    { label: 'Hardest day', value: wholeRupees(Math.max(...missed)) },
   ]
 }
 
@@ -78,8 +79,8 @@ function summary(points: CurvePoint[]): string {
   const days = measured(points).sort((a, b) => a.missed - b.missed)
   const [best, worst] = [days[0], days.at(-1)]
   if (!best || !worst) return 'Money missed each day'
-  if (best === worst) return `Day ${best.day}: ${rupees(best.missed)} missed`
-  return `Day ${best.day} was the best day: only ${rupees(best.missed)} missed. Day ${worst.day} was the hardest, at ${rupees(worst.missed)}.`
+  if (best === worst) return `Day ${best.day}: ${wholeRupees(best.missed)} missed`
+  return `Day ${best.day} was the best day: only ${wholeRupees(best.missed)} missed. Day ${worst.day} was the hardest, at ${wholeRupees(worst.missed)}.`
 }
 
 function Chart({ points, label }: { points: CurvePoint[]; label: string }) {

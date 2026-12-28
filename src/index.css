@@ -47,25 +47,32 @@
 .astryx-app-shell [role='main'] {
   background: var(--color-background-body);
 }
+/* The top of a page: its title beside a photo, then the headline figures in one joined strip. */
+.page-head {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  background: var(--color-background-card);
+}
+/* The 1px gaps show the border colour, so they draw the lines between the figures. */
 .stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: var(--spacing-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  background: var(--color-border);
 }
 .stat {
+  flex: 1 1 160px;
   display: grid;
-  gap: var(--spacing-1);
   align-content: space-between;
-  padding: var(--spacing-5);
-  border-radius: var(--radius-container);
+  padding: var(--spacing-3) var(--spacing-6);
   background: var(--color-background-card);
-  border: 1px solid var(--color-border);
   color: var(--color-text-secondary);
   transition: background-color 0.4s;
 }
 .stat strong {
-  font-size: 34px;
-  line-height: 1.15;
+  font-size: 28px;
+  line-height: 1.2;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   color: var(--color-text-primary);
@@ -92,44 +99,46 @@
 :is(.lesson, .approval, .day-why) button[aria-expanded] {
   min-height: var(--size-element-md);
 }
-/* A page title on green, with a faint photo behind it. */
+/* A page title on plain green, with a clear photo beside it. */
 .band {
+  --photo: 44%;
   --color-text-primary: #fff;
   --color-text-secondary: #d3e5db;
   position: relative;
   isolation: isolate;
-  overflow: hidden;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--spacing-6);
-  padding: clamp(24px, 3vw, 40px);
-  border-radius: 28px;
+  align-content: center;
+  gap: var(--spacing-1);
+  min-height: 132px;
+  padding: var(--spacing-5) calc(var(--photo) + var(--spacing-4)) var(--spacing-5) var(--spacing-6);
   background: var(--deep);
   color: #fff;
 }
 .band .backdrop {
-  opacity: 0.62;
+  inset: 0 0 0 auto;
+  width: var(--photo);
   object-position: 50% 88%;
 }
 .band .team {
-  object-position: 50% 32%;
+  object-position: 50% 22%;
 }
 .band .farmer {
-  object-position: 50% 45%;
+  object-position: 50% 34%;
 }
 .band .harvest {
-  object-position: 50% 42%;
-}
-.band .poultry {
   object-position: 50% 30%;
 }
-/* Darkens the photo where the words are. It comes after the photo, so it paints over it. */
+.band .poultry {
+  object-position: 50% 18%;
+}
+/* Melts the photo's edge into the green. It comes after the photo, so it paints over it. */
 .band::after {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 0 0 0 auto;
   z-index: -1;
-  background: linear-gradient(90deg, #14532df2 10%, #14532dcc 50%, #14532d33);
+  width: var(--photo);
+  background: linear-gradient(90deg, var(--deep), #14532d00 40%);
 }
 .band p {
   max-width: 68ch;
@@ -138,17 +147,9 @@
   outline: none; /* focused by script after a page change, never by Tab */
 }
 .band h1 {
-  font-size: clamp(30px, 3.4vw, 44px);
+  font-size: clamp(28px, 2.8vw, 36px);
   line-height: 1.1;
   letter-spacing: -0.03em;
-}
-.band .stat {
-  border-color: #ffffff2e;
-  background: #14532dcc;
-}
-.band .stat[data-highlight='true'] {
-  --color-text-primary: #10231b;
-  background: var(--sticker);
 }
 /* What a part of a page says when it has nothing to show. */
 .picture-note {
@@ -405,24 +406,28 @@
   }
 }
 
+/* On a phone the photo sits in the corner beside the title, so the words below keep the full width. */
 @media (max-width: 640px) {
-  .band .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--spacing-2);
-  }
   .band {
+    --photo: 48%;
+    min-height: 0;
     gap: var(--spacing-3);
-    padding: 16px;
+    padding: var(--spacing-5) var(--spacing-4) var(--spacing-3);
   }
-  .band .stat {
-    --text-body-size: 14px;
-    padding: var(--spacing-2) var(--spacing-3);
-  }
-  .band .stat strong {
-    font-size: 24px;
+  .band .backdrop,
+  .band::after {
+    height: 58px;
   }
   .band::after {
-    background: #14532dcc;
+    background: linear-gradient(90deg, var(--deep), #14532d00 75%), linear-gradient(#14532d00 60%, var(--deep));
+  }
+  .stat {
+    --text-body-size: 14px;
+    flex-basis: 40%;
+    padding: var(--spacing-2) var(--spacing-4);
+  }
+  .stat strong {
+    font-size: 22px;
   }
 }
 

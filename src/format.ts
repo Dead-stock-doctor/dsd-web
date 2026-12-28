@@ -9,6 +9,9 @@ const rupeeFormat = new Intl.NumberFormat('en-IN', {
 
 export const rupees = (value: number) => rupeeFormat.format(value)
 
+/** For headline totals, where the paise are only noise. */
+export const wholeRupees = (value: number) => rupees(Math.round(value))
+
 export const percent = (fraction: number) => `${Math.round(fraction * 100)}%`
 
 /** "50% off", or "full price" for none. */

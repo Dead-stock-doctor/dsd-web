@@ -9,7 +9,7 @@ import { VStack } from '@astryxdesign/core/VStack'
 import type { Offer } from '../api'
 import { useBatch } from '../batches'
 import { lastDay } from '../day'
-import { isReduced, offerStatus, offerText, rupees } from '../format'
+import { isReduced, offerStatus, offerText, rupees, wholeRupees } from '../format'
 import { LoadError, Page } from '../Page'
 import { PictureNote } from '../PictureNote'
 import { FoodTile } from '../products/FoodTile'
@@ -104,7 +104,7 @@ export function Offers() {
       stats={[
         { label: 'Open now', value: open },
         { label: 'Units sold', value: total((row) => row.units_sold) },
-        { label: 'Earned', value: revenue === undefined ? undefined : rupees(revenue) },
+        { label: 'Earned', value: revenue === undefined ? undefined : wholeRupees(revenue) },
         { label: 'Declined by cafés', value: rows?.filter((row) => row.status === 'declined').length },
       ]}
     >
