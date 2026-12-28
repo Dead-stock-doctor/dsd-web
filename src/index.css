@@ -456,3 +456,31 @@
   background: var(--deep);
   color: #fff;
 }
+/* Accounts on a narrow screen: who and their access, then the buttons on a line of their own. */
+.people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: var(--spacing-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.person {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  align-content: space-between;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  border-radius: 24px;
+  background: var(--color-background-card);
+  box-shadow: 0 8px 24px #14532d14;
+  overflow-wrap: anywhere;
+}
+.person > :last-child {
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+}
+.person button {
+  flex: 1 1 auto;
+}

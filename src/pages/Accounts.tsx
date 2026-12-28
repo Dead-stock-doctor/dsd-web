@@ -8,6 +8,8 @@ import { Skeleton } from '@astryxdesign/core/Skeleton'
 import { Table, pixel, proportional } from '@astryxdesign/core/Table'
 import { Text } from '@astryxdesign/core/Text'
 import { useToast } from '@astryxdesign/core/Toast'
+import { VStack } from '@astryxdesign/core/VStack'
+import { useMediaQuery } from '@astryxdesign/core/hooks'
 import { api, type Account, type User } from '../api'
 import { LoadError, Page } from '../Page'
 import { queries } from '../queries'
@@ -64,6 +66,37 @@ function Actions({ account }: { account: Account }) {
   )
 }
 
+const joined = (row: Account) =>
+  new Date(row.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+
+const Initial = ({ account }: { account: Account }) => (
+  <span className="initial" data-role={account.role} aria-hidden>{account.email.charAt(0).toUpperCase()}</span>
+)
+
+const Access = ({ role }: { role: User['role'] }) =>
+  role === 'manager' ? <Badge label="Manager" variant="green" /> : <Badge label="View only" variant="yellow" />
+
+/** One card per person, for screens too narrow to show the table with its buttons. */
+function People({ accounts }: { accounts: Account[] }) {
+  return (
+    <ul className="people">
+      {accounts.map((account) => (
+        <li key={account.id} className="person">
+          <Initial account={account} />
+          <VStack gap={1}>
+            <Text weight="semibold">{account.email}</Text>
+            <HStack gap={2} vAlign="center">
+              <Access role={account.role} />
+              <Text type="supporting" color="secondary">Joined {joined(account)}</Text>
+            </HStack>
+          </VStack>
+          <Actions account={account} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 const columns = [
   {
     key: 'email',
@@ -71,7 +104,7 @@ const columns = [
     width: proportional(2, { minWidth: 260 }),
     renderCell: (row: Account) => (
       <HStack gap={3} vAlign="center">
-        <span className="initial" data-role={row.role} aria-hidden>{row.email.charAt(0).toUpperCase()}</span>
+        <Initial account={row} />
         <Text weight="semibold">{row.email}</Text>
       </HStack>
     ),
@@ -80,16 +113,13 @@ const columns = [
     key: 'role',
     header: 'Access',
     width: pixel(130),
-    renderCell: (row: Account) =>
-      row.role === 'manager' ? <Badge label="Manager" variant="green" /> : <Badge label="View only" variant="yellow" />,
+    renderCell: (row: Account) => <Access role={row.role} />,
   },
   {
     key: 'created_at',
     header: 'Joined',
     width: pixel(130),
-    renderCell: (row: Account) => (
-      <Text>{new Date(row.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</Text>
-    ),
+    renderCell: (row: Account) => <Text>{joined(row)}</Text>,
   },
   {
     key: 'actions',
@@ -101,6 +131,7 @@ const columns = [
 
 export function Accounts() {
   const accounts = useQuery(queries.accounts)
+  const isNarrow = useMediaQuery('(max-width: 900px)')
   const count = (role: User['role']) => accounts.data?.filter((account) => account.role === role).length
   return (
     <Page
@@ -113,13 +144,17 @@ export function Accounts() {
       ]}
     >
       <LoadError what="accounts" error={accounts.error} />
-      <Card padding={5}>
-        {accounts.data ? (
-          <Table data={accounts.data} columns={columns} idKey="id" />
-        ) : (
-          accounts.isPending && <Skeleton height={160} />
-        )}
-      </Card>
+      {accounts.data && isNarrow ? (
+        <People accounts={accounts.data} />
+      ) : (
+        <Card padding={5}>
+          {accounts.data ? (
+            <Table data={accounts.data} columns={columns} idKey="id" />
+          ) : (
+            accounts.isPending && <Skeleton height={160} />
+          )}
+        </Card>
+      )}
     </Page>
   )
 }
