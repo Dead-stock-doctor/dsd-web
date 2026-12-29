@@ -68,6 +68,49 @@ export type Lesson = {
 
 export type CurvePoint = { sim_day: number; regret_on: number | null; regret_off: number | null }
 
+/** One of a night's worst batches (D58). Arms are fractions; `chosen_arm` is null with no shelf markdown. */
+export type PostMortemBatch = {
+  batch_id: string
+  category: string
+  bucket: string
+  actual: number
+  best: number
+  regret: number
+  best_arm: number
+  chosen_arm: number | null
+}
+
+/** A lesson the critic wrote or confirmed that night. Details are null once memory no longer has it. */
+export type PostMortemLesson = {
+  lesson_id: string
+  outcome: 'created' | 'merged'
+  situation: string | null
+  advice: string | null
+  suggested_discount: number | null
+  status: LessonStatus | null
+}
+
+export type PostMortem = {
+  sim_day: number
+  learning_on: boolean
+  regret_on: number | null
+  regret_off: number | null
+  batches: number
+  critic: 'llm' | 'rules' | 'none' | null
+  worst_batches: PostMortemBatch[]
+  lessons: PostMortemLesson[]
+}
+
+/** The finished nights of one learning mode. */
+export type LearningRun = {
+  learning_on: boolean
+  first_day: number
+  last_day: number
+  days: number
+  total_regret: number
+  mean_regret: number
+}
+
 /** `signed_in` is false for the demo user, when sign-in is off. */
 export type StaffRole = 'manager' | 'viewer'
 export type Role = StaffRole | 'customer' | 'business'
@@ -169,4 +212,7 @@ export const api = {
     }),
   offers: () => request<Offer[]>('/orchestrator/offers?status=all'),
   curve: () => request<CurvePoint[]>('/learning/curve'),
+  runs: () => request<LearningRun[]>('/learning/runs'),
+  postMortem: (day: number, learning?: boolean) =>
+    request<PostMortem>(`/learning/postmortems/${day}${learning === undefined ? '' : `?learning=${learning}`}`),
 }

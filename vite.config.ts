@@ -16,6 +16,7 @@ const demo = { shop: 'customer', business: 'business', manage: 'manager' }
 
 export default defineConfig({
   plugins: [react()],
+  test: { setupFiles: ['./src/test/setup.ts'] },
   server: {
     port: 5173,
     strictPort: true,

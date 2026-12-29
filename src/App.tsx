@@ -15,6 +15,8 @@ import { homeOf, useUser } from './user'
 // Recharts is large and only this page needs it.
 export const loadLearningCurve = () => import('./pages/LearningCurve')
 const LearningCurve = lazy(loadLearningCurve)
+const Experiments = lazy(() => import('./pages/Experiments'))
+const PostMortems = lazy(() => import('./pages/PostMortems'))
 
 type PageLink = { href: string; label: string; Page: ComponentType; who?: 'manager' | 'signed-in manager' }
 
@@ -27,6 +29,8 @@ const PAGES: PageLink[] = [
   { href: '/businesses', label: 'Businesses', Page: Businesses, who: 'manager' },
   { href: '/lessons', label: 'Lessons', Page: Lessons },
   { href: '/learning-curve', label: 'Learning', Page: LearningCurve },
+  { href: '/post-mortems', label: 'Post-mortems', Page: PostMortems },
+  { href: '/experiments', label: 'Experiments', Page: Experiments },
   { href: '/accounts', label: 'Accounts', Page: Accounts, who: 'signed-in manager' },
 ]
 

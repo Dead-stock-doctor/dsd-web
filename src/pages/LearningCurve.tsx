@@ -86,7 +86,7 @@ function summary(points: CurvePoint[]): string {
   return `Day ${best.day} was the best day: only ${wholeRupees(best.missed)} missed. Day ${worst.day} was the hardest, at ${wholeRupees(worst.missed)}.`
 }
 
-function Chart({ points, label }: { points: CurvePoint[]; label: string }) {
+export function Chart({ points, label }: { points: CurvePoint[]; label: string }) {
   const series = SERIES.filter(({ key }) => points.some((point) => point[key] !== null))
   return (
     <ResponsiveContainer width="100%" height={360}>
