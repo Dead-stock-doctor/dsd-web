@@ -17,6 +17,7 @@ import { Table, pixel } from '@astryxdesign/core/Table'
 import { Text } from '@astryxdesign/core/Text'
 import { VStack } from '@astryxdesign/core/VStack'
 import type { CurvePoint } from '../api'
+import { compare, extraProfit, signedRupees } from '../curve'
 import { average, rupees, wholeRupees } from '../format'
 import { LoadError, Page, type Stat } from '../Page'
 import { PictureNote } from '../PictureNote'
@@ -41,26 +42,28 @@ const columns = [
     width: pixel(140),
     renderCell: (row: CurvePoint) => amount(row[key]),
   })),
+  {
+    key: 'extra_profit',
+    header: 'Extra profit',
+    width: pixel(140),
+    renderCell: (row: CurvePoint) => {
+      const extra = extraProfit(row)
+      return extra === null ? '–' : signedRupees(extra)
+    },
+  },
 ]
-
-/** Compared only over days that have both values, so the two averages describe the same days. */
-function compare(points: CurvePoint[]) {
-  const both = points.filter((point) => point.regret_on !== null && point.regret_off !== null)
-  const on = average(both.map((point) => point.regret_on ?? 0))
-  const off = average(both.map((point) => point.regret_off ?? 0))
-  return { days: both.length, on, off, change: on !== null && off ? (on - off) / off : null }
-}
 
 const measured = (points: CurvePoint[]) =>
   points.flatMap(({ sim_day, regret_on }) => (regret_on === null ? [] : [{ day: sim_day, missed: regret_on }]))
 
 function headline(points: CurvePoint[]): Stat[] {
-  const { days, on, off, change } = compare(points)
-  if (change !== null) {
+  const { days, on, off, change, profit } = compare(points)
+  if (change !== null && profit !== null) {
     const isSame = Math.abs(change) < 0.0005
     const result = isSame ? 'No change' : `${Math.abs(change * 100).toFixed(1)}% ${change < 0 ? 'lower' : 'higher'}`
     return [
       { label: 'Regret with learning', value: result },
+      { label: `Extra profit from better prices, ${days} days`, value: signedRupees(Math.round(profit)) },
       { label: `Average with learning on, ${days} days`, value: wholeAmount(on) },
       { label: `Average with learning off, ${days} days`, value: wholeAmount(off) },
     ]
@@ -176,9 +179,15 @@ export default function LearningCurve() {
               description="Run the 10-day experiment to compare the same days with learning on and off."
             />
           )}
-          <Card padding={5} maxWidth={480}>
+          <Card padding={5} maxWidth={640}>
             <VStack gap={3}>
-              <Heading level={2}>Regret by day</Heading>
+              <VStack gap={1}>
+                <Heading level={2}>Regret and extra profit by day</Heading>
+                <Text color="secondary">
+                  Extra profit is the money learning no longer missed on the stock it had. A minus means learning did
+                  worse that day. It is not the store's total profit, because each run received different stock.
+                </Text>
+              </VStack>
               <Table data={curve.data} columns={columns} idKey="sim_day" density="compact" />
             </VStack>
           </Card>
