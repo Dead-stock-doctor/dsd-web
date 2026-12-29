@@ -44,8 +44,9 @@ export type Shelved = { batch: Batch; price: number }
 /** What a shopper can buy now: sold-out and expired batches keep a label, but there is nothing behind it. */
 export function onSale(labels: Label[], batches: Batch[]): Shelved[] {
   const priceOf = new Map(labels.map(({ batch_id, price }) => [batch_id, price]))
+  // Food restocked during the day has no label until the next morning; shoppers pay the batch's own price.
   return batches
-    .filter(({ batch_id, status }) => status === 'active' && priceOf.has(batch_id))
-    .map((batch) => ({ batch, price: priceOf.get(batch.batch_id)! }))
+    .filter(({ status }) => status === 'active')
+    .map((batch) => ({ batch, price: priceOf.get(batch.batch_id) ?? batch.price }))
     .sort((a, b) => a.price / a.batch.list_price - b.price / b.batch.list_price)
 }

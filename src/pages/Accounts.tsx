@@ -10,7 +10,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { useToast } from '@astryxdesign/core/Toast'
 import { VStack } from '@astryxdesign/core/VStack'
 import { useMediaQuery } from '@astryxdesign/core/hooks'
-import { api, type Account, type User } from '../api'
+import { api, type Account, type Role, type StaffRole } from '../api'
 import { LoadError, Page } from '../Page'
 import { queries } from '../queries'
 import { useUser } from '../user'
@@ -26,7 +26,7 @@ function Actions({ account }: { account: Account }) {
     void refresh()
   }
   const change = useMutation({
-    mutationFn: (role: User['role']) => api.setRole(account.id, role),
+    mutationFn: (role: StaffRole) => api.setRole(account.id, role),
     onSuccess: ({ role }) => {
       showToast({ body: `${account.email} can ${role === 'manager' ? 'now approve prices' : 'only view now'}` })
       return refresh()
@@ -55,12 +55,15 @@ function Actions({ account }: { account: Account }) {
     )
   }
   const isManager = account.role === 'manager'
+  const isStaff = isManager || account.role === 'viewer'
   return (
     <HStack gap={2}>
-      <Button
-        label={isManager ? 'Make view only' : 'Approve as manager'} variant={isManager ? 'secondary' : 'primary'}
-        isLoading={change.isPending} onClick={() => change.mutate(isManager ? 'viewer' : 'manager')}
-      />
+      {isStaff && (
+        <Button
+          label={isManager ? 'Make view only' : 'Approve as manager'} variant={isManager ? 'secondary' : 'primary'}
+          isLoading={change.isPending} onClick={() => change.mutate(isManager ? 'viewer' : 'manager')}
+        />
+      )}
       <Button label="Remove" isDisabled={change.isPending} onClick={() => setIsRemoving(true)} />
     </HStack>
   )
@@ -73,8 +76,14 @@ const Initial = ({ account }: { account: Account }) => (
   <span className="initial" data-role={account.role} aria-hidden>{account.email.charAt(0).toUpperCase()}</span>
 )
 
-const Access = ({ role }: { role: User['role'] }) =>
-  role === 'manager' ? <Badge label="Manager" variant="green" /> : <Badge label="View only" variant="yellow" />
+const ACCESS = {
+  manager: { label: 'Manager', variant: 'green' },
+  viewer: { label: 'View only', variant: 'yellow' },
+  customer: { label: 'Customer', variant: 'blue' },
+  business: { label: 'Business', variant: 'purple' },
+} as const
+
+const Access = ({ role }: { role: Role }) => <Badge {...ACCESS[role]} />
 
 /** One card per person, for screens too narrow to show the table with its buttons. */
 function People({ accounts }: { accounts: Account[] }) {
@@ -132,15 +141,17 @@ const columns = [
 export function Accounts() {
   const accounts = useQuery(queries.accounts)
   const isNarrow = useMediaQuery('(max-width: 900px)')
-  const count = (role: User['role']) => accounts.data?.filter((account) => account.role === role).length
+  const count = (role: Role) => accounts.data?.filter((account) => account.role === role).length
   return (
     <Page
       title="Accounts"
-      intro="New people can only view. Approve someone as a manager only if you know the email is really theirs: sign-up does not check it."
+      intro="New staff can only view. Approve someone as a manager only if you know the email is really theirs: sign-up does not check it."
       photo="poultry"
       stats={[
         { label: 'Managers, who can approve prices', value: count('manager') },
         { label: 'View only', value: count('viewer') },
+        { label: 'Customers', value: count('customer') },
+        { label: 'Businesses', value: count('business') },
       ]}
     >
       <LoadError what="accounts" error={accounts.error} />

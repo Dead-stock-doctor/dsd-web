@@ -30,6 +30,7 @@ export type Batch = {
   category: string
   units: number
   list_price: number
+  price: number
   hours_to_expiry: number
   status: 'active' | 'sold_out' | 'expired'
 }
@@ -68,7 +69,12 @@ export type Lesson = {
 export type CurvePoint = { sim_day: number; regret_on: number | null; regret_off: number | null }
 
 /** `signed_in` is false for the demo user, when sign-in is off. */
-export type User = { email: string; role: 'manager' | 'viewer'; signed_in: boolean }
+export type StaffRole = 'manager' | 'viewer'
+export type Role = StaffRole | 'customer' | 'business'
+export type User = { email: string; role: Role; signed_in: boolean }
+
+/** Who a new account is for. Only staff ever see the dashboard. */
+export type AccountKind = 'customer' | 'business' | 'staff'
 
 export type Account = { id: string; email: string; role: User['role']; created_at: string }
 
@@ -88,17 +94,21 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-  const headers: Record<string, string> = {}
-  if (init.body !== undefined) headers['Content-Type'] = 'application/json'
+type Init = { method?: string; body?: unknown; headers?: Record<string, string>; timeoutMs?: number }
+
+/** Sends `body` as JSON, or as it is when it is a form with files. */
+export async function request<T>(path: string, init: Init = {}): Promise<T> {
+  const headers: Record<string, string> = { ...init.headers }
+  const isForm = init.body instanceof FormData
+  if (init.body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
 
   let response: Response
   try {
     response = await fetch(`/api${path}`, {
       method: init.method ?? 'GET',
       headers,
-      body: init.body === undefined ? undefined : JSON.stringify(init.body),
-      signal: AbortSignal.timeout(10_000),
+      body: init.body instanceof FormData ? init.body : init.body === undefined ? undefined : JSON.stringify(init.body),
+      signal: AbortSignal.timeout(init.timeoutMs ?? 10_000),
     })
   } catch {
     throw new ApiError(0, 'The server did not answer.')
@@ -121,11 +131,11 @@ export const api = {
   me: () => request<User>('/auth/me'),
   signIn: (email: string, password: string) =>
     request<User>('/auth/password', { method: 'POST', body: { email, password } }),
-  signUp: (email: string, password: string) =>
-    request<User>('/auth/signup', { method: 'POST', body: { email, password } }),
+  signUp: (email: string, password: string, kind: AccountKind) =>
+    request<User>('/auth/signup', { method: 'POST', body: { email, password, kind } }),
   signInOptions: () => request<SignInOptions>('/auth/options'),
   accounts: () => request<Account[]>('/auth/accounts'),
-  setRole: (id: string, role: User['role']) =>
+  setRole: (id: string, role: StaffRole) =>
     request<Account>(`/auth/accounts/${encodeURIComponent(id)}`, { method: 'PATCH', body: { role } }),
   removeAccount: (id: string) => request<void>(`/auth/accounts/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   signOut: () => request<void>('/auth/logout', { method: 'POST' }),
@@ -145,6 +155,11 @@ export const api = {
       body: overridePrice === undefined ? {} : { price: overridePrice },
     }),
   batches: () => request<Batch[]>('/inventory/batches'),
+  /** `key` names this delivery, so sending it twice brings it once. */
+  restock: (sku: string, units: number, key: string) =>
+    request<Batch>(`/inventory/stock/${encodeURIComponent(sku)}/restock`, {
+      method: 'POST', body: { units }, headers: { 'Idempotency-Key': key },
+    }),
   labels: () => request<Label[]>('/simulator/labels'),
   lessons: () => request<Lesson[]>('/memory/lessons'),
   setLessonStatus: (id: string, status: LessonStatus) =>

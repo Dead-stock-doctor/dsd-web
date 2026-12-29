@@ -11,6 +11,7 @@ import { RouterLink } from './RouterLink'
 // home page is idle, so it is ready to slide in.
 const loadDashboard = () => import('./Dashboard')
 const Dashboard = lazy(loadDashboard)
+const Storefront = lazy(() => import('./shop/Storefront'))
 setTimeout(() => {
   void loadDashboard().then(({ loadLearningCurve }) => loadLearningCurve())
   void warmData()
@@ -33,6 +34,8 @@ export const routes: RouteObject[] = [
       { path: '/', element: <Home /> },
       { path: '/login', element: <LoginPage /> },
       { path: '/signup', element: <SignUpPage /> },
+      { path: '/shop/*', element: <Storefront /> },
+      { path: '/business/*', element: <Storefront /> },
       { path: '*', element: <Dashboard /> },
     ],
   },

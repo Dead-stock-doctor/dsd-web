@@ -1,0 +1,82 @@
+.stock {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: var(--spacing-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stock-item {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--color-background-card);
+  box-shadow: 0 8px 24px #14532d14;
+}
+.stock-art {
+  display: grid;
+  place-items: center;
+  background: var(--food);
+}
+.stock-body {
+  display: grid;
+  align-content: space-between;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+}
+.stock-body > div:first-child {
+  display: grid;
+}
+.units {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+.units strong {
+  color: var(--color-text-primary);
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.stock-body dl {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: 14px;
+}
+.stock-body dl div {
+  display: flex;
+  justify-content: space-between;
+}
+.stock-body dt {
+  color: var(--color-text-secondary);
+}
+.stock-body dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.stock-body dd[data-cut='true'] {
+  color: var(--color-text-accent);
+}
+.restock {
+  display: flex;
+  gap: 8px;
+}
+/* Out of stock: grey, but its words and the button stay easy to read. */
+.stock-item[data-out='true'] {
+  --food: #dfe3e0;
+  background: #eceeec;
+  box-shadow: none;
+}
+.stock-item[data-out='true'] .product-art {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+.stock-item[data-out='true'] :is(.units strong, dd) {
+  color: #56635c;
+}
+.stock-item[data-out='true'] .units strong {
+  font-size: 22px;
+}

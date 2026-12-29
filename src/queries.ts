@@ -37,7 +37,8 @@ export const queryClient = new QueryClient({ defaultOptions: { queries: { retry:
 /** Fetches every page's data ahead, so a page slides in complete. Does nothing for a signed-out visitor. */
 export async function warmData() {
   await queryClient.prefetchQuery(queries.me)
-  if (!queryClient.getQueryData(queries.me.queryKey)) return
+  const role = queryClient.getQueryData(queries.me.queryKey)?.role
+  if (role !== 'manager' && role !== 'viewer') return // the dashboard's data is for staff
   const { proposals, automatic, managed, labels, batches, lessons, offers, curve } = queries
   await Promise.all([
     queryClient.prefetchQuery(proposals),

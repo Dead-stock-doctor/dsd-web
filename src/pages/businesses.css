@@ -1,0 +1,107 @@
+.windows {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  padding: var(--spacing-5) var(--spacing-6);
+  border-radius: 24px;
+  background: var(--mint);
+}
+.windows > div:first-child {
+  display: grid;
+  gap: 4px;
+}
+.reviews,
+.checks,
+.decided {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.reviews {
+  gap: var(--spacing-5);
+}
+.review {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--color-background-card);
+  box-shadow: 0 12px 32px #14532d1a;
+}
+.review > * {
+  padding: var(--spacing-6);
+}
+.review > :last-child {
+  background: #f1f6e3;
+}
+.review dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 20px;
+  margin: 0;
+}
+.review dt {
+  color: var(--color-text-secondary);
+}
+.review dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.document {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--mint);
+  color: var(--color-text-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+.document:hover {
+  background: #dcefbe;
+}
+.document:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.checks {
+  gap: var(--spacing-3);
+}
+.checks li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+}
+.checks span {
+  display: grid;
+}
+.checks svg {
+  color: var(--color-accent);
+}
+.checks [data-status='warn'] svg {
+  color: #9a5b00;
+}
+.checks [data-status='fail'] svg {
+  color: #b3261e;
+}
+.decided {
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--color-background-card);
+  box-shadow: 0 8px 24px #14532d14;
+}
+.decided li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: var(--spacing-4) var(--spacing-5);
+}
+.decided li + li {
+  border-top: 1px solid var(--color-border);
+}
