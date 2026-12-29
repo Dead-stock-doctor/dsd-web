@@ -262,6 +262,24 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+.basket-side {
+  display: grid;
+  gap: var(--spacing-4);
+}
+.add-on {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--spacing-4);
+  padding: var(--spacing-4) var(--spacing-5);
+  border: 2px dashed var(--color-accent);
+  border-radius: 24px;
+  background: var(--color-background-card);
+}
+.add-on > div {
+  display: grid;
+  gap: 2px;
+}
 .bill {
   display: grid;
   gap: var(--spacing-4);
@@ -453,6 +471,12 @@
   }
   .basket li {
     grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .add-on {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .add-on > :last-child {
+    grid-column: 1 / -1;
   }
   .basket .stepper {
     grid-column: 2;
