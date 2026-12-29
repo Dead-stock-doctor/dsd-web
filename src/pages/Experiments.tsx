@@ -29,13 +29,13 @@ const runColumns = [
 type WindowResult = { label: string; on: number | null; off: number | null; days: number }
 
 /** Average regret on and off over a window, using only days that have both, so both describe the same days. */
-function windowResult(points: CurvePoint[], first: number, last: number): WindowResult | null {
+function windowResult(points: CurvePoint[], first: number, last: number, label?: string): WindowResult | null {
   const both = points.filter(
     (p) => p.sim_day >= first && p.sim_day <= last && p.regret_on !== null && p.regret_off !== null,
   )
   if (both.length === 0) return null
   return {
-    label: `Days ${first} to ${last}`,
+    label: label ?? `Days ${first} to ${last}`,
     on: average(both.map((p) => p.regret_on ?? 0)),
     off: average(both.map((p) => p.regret_off ?? 0)),
     days: both.length,
@@ -49,8 +49,10 @@ function verdict({ on, off }: WindowResult): string {
   return `${Math.abs(change * 100).toFixed(1)}% ${change < 0 ? 'lower' : 'higher'} with learning`
 }
 
-function headline(runs: LearningRun[] | undefined, windows: WindowResult[]): Stat[] {
+/** The whole run comes first: a window at the end of one run can point the other way from the totals. */
+function headline(runs: LearningRun[] | undefined, whole: WindowResult | null, windows: WindowResult[]): Stat[] {
   const stats: Stat[] = [{ label: 'Runs', value: runs?.length }]
+  if (whole) stats.push({ label: 'Whole run (one run)', value: verdict(whole) })
   for (const w of windows) stats.push({ label: w.label, value: verdict(w) })
   return stats
 }
@@ -58,15 +60,16 @@ function headline(runs: LearningRun[] | undefined, windows: WindowResult[]): Sta
 export default function Experiments() {
   const curve = useQuery(queries.curve)
   const runs = useQuery(queries.runs)
+  const whole = windowResult(curve.data ?? [], 1, Number.MAX_SAFE_INTEGER, 'Whole run')
   const windows = WINDOWS.flatMap(({ first, last }) => windowResult(curve.data ?? [], first, last) ?? [])
   const isEmpty = curve.data?.length === 0 && runs.data?.length === 0
 
   return (
     <Page
       title="Experiments"
-      intro="The learning experiment runs the same days twice, with learning off and then on. Lower regret is better."
+      intro="The learning experiment runs the same days twice, with learning off and then on. Lower regret is better. Each figure comes from a single run, and single runs vary a lot (±20% between repeats), so treat a small difference as noise."
       photo="team"
-      stats={headline(runs.data, windows)}
+      stats={headline(runs.data, whole, windows)}
     >
       <LoadError what="the curve" error={curve.error} />
       <LoadError what="the runs" error={runs.error} />
@@ -100,9 +103,9 @@ export default function Experiments() {
       {windows.length > 0 && (
         <Card padding={5} maxWidth={640}>
           <VStack gap={3}>
-            <Heading level={2}>Average regret at the end of a run</Heading>
+            <Heading level={2}>Average regret, whole run and its last days</Heading>
             <ul className="windows">
-              {windows.map((w) => (
+              {[...(whole ? [whole] : []), ...windows].map((w) => (
                 <li key={w.label}>
                   <Text>
                     {w.label} ({w.days} days with both): on {w.on === null ? '–' : rupees(w.on)}, off{' '}

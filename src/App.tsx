@@ -18,7 +18,14 @@ const LearningCurve = lazy(loadLearningCurve)
 const Experiments = lazy(() => import('./pages/Experiments'))
 const PostMortems = lazy(() => import('./pages/PostMortems'))
 
-type PageLink = { href: string; label: string; Page: ComponentType; who?: 'manager' | 'signed-in manager' }
+type PageLink = {
+  href: string
+  label: string
+  Page: ComponentType
+  who?: 'manager' | 'signed-in manager'
+  /** false: reached from another page (the Learning page links these), so the top bar fits on one line */
+  inMenu?: boolean
+}
 
 // Not a nested <Routes>: the router ignores `viewTransition` on links inside one.
 const PAGES: PageLink[] = [
@@ -29,8 +36,8 @@ const PAGES: PageLink[] = [
   { href: '/businesses', label: 'Businesses', Page: Businesses, who: 'manager' },
   { href: '/lessons', label: 'Lessons', Page: Lessons },
   { href: '/learning-curve', label: 'Learning', Page: LearningCurve },
-  { href: '/post-mortems', label: 'Post-mortems', Page: PostMortems },
-  { href: '/experiments', label: 'Experiments', Page: Experiments },
+  { href: '/post-mortems', label: 'Post-mortems', Page: PostMortems, inMenu: false },
+  { href: '/experiments', label: 'Experiments', Page: Experiments, inMenu: false },
   { href: '/accounts', label: 'Accounts', Page: Accounts, who: 'signed-in manager' },
 ]
 
@@ -43,7 +50,7 @@ export function App() {
   const current = pages.find(({ href }) => href === pathname.replace(/\/$/, ''))
   if (!current) return <Navigate to="/today" replace />
   return (
-    <Shell home="/" pages={pages} current={current.href}>
+    <Shell home="/" pages={pages.filter(({ inMenu }) => inMenu !== false)} current={current.inMenu === false ? '/learning-curve' : current.href}>
       {!isManager && (
         <div className="view-only">
           <Banner status="info" title="You can view everything. A manager must approve you before you can change prices." />

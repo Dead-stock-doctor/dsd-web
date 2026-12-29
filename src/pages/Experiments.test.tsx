@@ -21,6 +21,10 @@ test('lists the runs and reports days 6 to 10, on against off', async () => {
   expect(screen.getByText('Off')).toBeTruthy()
   expect(screen.getAllByText('1 to 10')).toHaveLength(2)
   expect(screen.getByText('₹800')).toBeTruthy()
+  expect(screen.getByText('20.0% lower with learning')).toBeTruthy() // the whole run comes first in the headline
+  expect(screen.getByText('Whole run (one run)')).toBeTruthy()
+  expect(screen.getByText(/Whole run \(10 days with both\): on ₹800, off ₹1,000/)).toBeTruthy()
+  expect(screen.getByText(/single run/)).toBeTruthy()
   expect(screen.getByText('40.0% lower with learning')).toBeTruthy() // the headline for days 6 to 10
   expect(screen.getByText(/Days 6 to 10 \(5 days with both\): on ₹600, off ₹1,000/)).toBeTruthy()
   expect(screen.queryByText(/Days 21 to 30/)).toBeNull() // a 10-day run has no such window

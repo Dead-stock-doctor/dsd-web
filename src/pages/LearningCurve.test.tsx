@@ -24,3 +24,10 @@ test('asks for a run when there is no data', async () => {
   renderPage(<LearningCurve />)
   expect(await screen.findByText('No results yet')).toBeTruthy()
 })
+
+test('links the post-mortems and experiments pages, which are not in the top bar', async () => {
+  mockApi({ 'GET /api/learning/curve': [] })
+  renderPage(<LearningCurve />)
+  expect((await screen.findByText(/Post-mortems: what went wrong/)).closest('a')?.getAttribute('href')).toBe('/post-mortems')
+  expect(screen.getByText(/Experiments: learning on against off/).closest('a')?.getAttribute('href')).toBe('/experiments')
+})
