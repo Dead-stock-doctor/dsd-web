@@ -12,7 +12,7 @@ const proposal = (change: Partial<Proposal> = {}): Proposal => ({
   created_at: '2026-01-02T09:00:00Z', ...change,
 })
 const BATCHES: Batch[] = [{ batch_id: 'B-MILK-001', sku: 'MILK-1L', name: 'Milk 1 L', category: 'dairy', units: 40,
-  list_price: 60, hours_to_expiry: 10, status: 'active' }]
+  list_price: 60, price: 60, hours_to_expiry: 10, status: 'active' }]
 const LABELS: Label[] = [{ batch_id: 'B-MILK-001', price: 60, updated_at: '2026-01-02T09:00:00Z' }]
 
 function api(pending: Proposal[]) {
