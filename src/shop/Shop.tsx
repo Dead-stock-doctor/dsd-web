@@ -18,7 +18,7 @@ import { ProductArt } from '../products/ProductArt'
 import { RouterLink } from '../RouterLink'
 import { Shell } from '../Shell'
 import { useUser } from '../user'
-import { shopApi, shopQueries, type ShopItem } from './api'
+import { shopApi, shopQueries, type AddOn, type ShopItem } from './api'
 import { useBasket, useOrderId, type Basket } from './basket'
 import { bestDeals, CATEGORIES, LOW_STOCK, search, summary } from './catalogue'
 import { OrderList } from './OrderList'
@@ -160,16 +160,40 @@ function Category({ id, items, ...rest }: ShopProps & { id: string }) {
   )
 }
 
+function AddOnCard({ offer, isTaken, onChange }: { offer: AddOn; isTaken: boolean; onChange: (isTaken: boolean) => void }) {
+  return (
+    <section className="add-on" data-food={offer.category} aria-label="Low-price extra">
+      <span className="food-tile"><ProductArt sku={offer.sku} size={72} /></span>
+      <div>
+        <Text type="supporting" color="secondary">Goes well with {offer.goes_with}</Text>
+        <Heading level={2}>{isTaken ? `${offer.name} added` : `Add ${offer.name}`}</Heading>
+        <p className="price"><strong>{rupees(offer.price)}</strong> <s>{rupees(offer.usual_price)}</s></p>
+        <Text type="supporting" color="secondary">Best eaten soon. One per order.</Text>
+      </div>
+      <Button
+        label={isTaken ? 'Remove' : `Add for ${rupees(offer.price)}`} variant={isTaken ? 'secondary' : 'primary'}
+        onClick={() => onChange(!isTaken)}
+      />
+    </section>
+  )
+}
+
 function BasketPage({ items, basket, set, clear }: ShopProps & { clear: () => void }) {
   const queryClient = useQueryClient()
   const showToast = useToast()
   const navigate = useNavigate()
   const withId = useOrderId()
   const { lines, total, saved } = summary(items ?? [], basket)
+  const [taken, setTaken] = useState<string | null>(null)
+  const addOn = useQuery(shopQueries.addOn(lines.map(({ item, count }) => ({ sku: item.sku, units: count })), taken))
+  const offer = addOn.data
+  const extra = offer && offer.sku === taken ? offer : null
+  const extraSaved = extra ? extra.usual_price - extra.price : 0
   const place = useMutation({
     mutationFn: () => {
       const order = lines.map(({ item, count }) => ({ sku: item.sku, units: count, price: item.price }))
-      return withId(order, (id) => shopApi.order(id, order))
+      const chosen = extra && { sku: extra.sku, price: extra.price }
+      return withId([order, chosen], (id) => shopApi.order(id, order, chosen))
     },
     onSuccess: (order) => {
       clear()
@@ -180,7 +204,7 @@ function BasketPage({ items, basket, set, clear }: ShopProps & { clear: () => vo
     },
     onError: (error) => {
       showToast({ type: 'error', body: error.message })
-      void queryClient.invalidateQueries({ queryKey: ['shop', 'catalogue'] })
+      void queryClient.invalidateQueries({ queryKey: ['shop'] })
     },
   })
   return (
@@ -189,25 +213,29 @@ function BasketPage({ items, basket, set, clear }: ShopProps & { clear: () => vo
         <PictureNote skus={['BANANA', 'BREAD', 'MILK']} title="Your basket is empty" text="Add something from the shop and it will wait here." />
       ) : (
         <div className="checkout">
-          <ul className="basket">
-            {lines.map(({ item, count }) => (
-              <li key={item.sku} data-food={item.category}>
-                <span className="food-tile"><ProductArt sku={item.sku} size={56} /></span>
-                <div>
-                  <Text weight="semibold">{item.name}</Text>
-                  <Text type="supporting" color="secondary">
-                    {rupees(item.price)} each{(basket[item.sku] ?? 0) > count ? `, only ${count} left` : ''}
-                  </Text>
-                </div>
-                <Stepper name={item.name} count={count} max={Math.min(item.units, MAX_UNITS)} onChange={(next) => set(item.sku, next)} />
-                <strong>{rupees(count * item.price)}</strong>
-              </li>
-            ))}
-          </ul>
+          <div className="basket-side">
+            <ul className="basket">
+              {lines.map(({ item, count }) => (
+                <li key={item.sku} data-food={item.category}>
+                  <span className="food-tile"><ProductArt sku={item.sku} size={56} /></span>
+                  <div>
+                    <Text weight="semibold">{item.name}</Text>
+                    <Text type="supporting" color="secondary">
+                      {rupees(item.price)} each{(basket[item.sku] ?? 0) > count ? `, only ${count} left` : ''}
+                    </Text>
+                  </div>
+                  <Stepper name={item.name} count={count} max={Math.min(item.units, MAX_UNITS)} onChange={(next) => set(item.sku, next)} />
+                  <strong>{rupees(count * item.price)}</strong>
+                </li>
+              ))}
+            </ul>
+            {offer && <AddOnCard offer={offer} isTaken={extra !== null} onChange={(isTaken) => setTaken(isTaken ? offer.sku : null)} />}
+          </div>
           <div className="bill">
-            {saved > 0 && <p><span>You save</span><strong>{rupees(saved)}</strong></p>}
-            <p className="total"><span>To pay</span><strong>{rupees(total)}</strong></p>
-            <Button label="Place order" variant="primary" size="lg" width="100%" isLoading={place.isPending} onClick={() => place.mutate()} />
+            {extra && <p><span>{extra.name}</span><strong>{rupees(extra.price)}</strong></p>}
+            {saved + extraSaved > 0 && <p><span>You save</span><strong>{rupees(saved + extraSaved)}</strong></p>}
+            <p className="total"><span>To pay</span><strong>{rupees(total + (extra?.price ?? 0))}</strong></p>
+            <Button label="Place order" variant="primary" size="lg" width="100%" isLoading={place.isPending} isDisabled={taken !== null && addOn.isPlaceholderData} onClick={() => place.mutate()} />
           </div>
         </div>
       )}

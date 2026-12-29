@@ -1,5 +1,5 @@
 /** The storefront service: the shop, the business portal, and the managers' side of both. */
-import { queryOptions } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { request } from '../api'
 
 export type ShopItem = {
@@ -11,6 +11,16 @@ export type ShopItem = {
   units: number
   is_last_day: boolean
   is_top_pick: boolean
+}
+
+/** One unit of food close to its date, at a price that counts only with this basket. */
+export type AddOn = {
+  sku: string
+  name: string
+  category: string
+  price: number
+  usual_price: number
+  goes_with: string
 }
 
 export type OrderItem = {
@@ -109,7 +119,8 @@ const post = (body?: unknown, timeoutMs?: number) => ({ method: 'POST', body, ti
 const id = encodeURIComponent
 
 export const shopApi = {
-  order: (orderId: string, lines: ShopLine[]) => request<Order>(at('/shop/orders'), post({ id: orderId, lines }, 30_000)),
+  order: (orderId: string, lines: ShopLine[], addOn: Pick<AddOn, 'sku' | 'price'> | null) =>
+    request<Order>(at('/shop/orders'), post({ id: orderId, lines, add_on: addOn }, 30_000)),
   orderPacks: (orderId: string, lines: PackLine[]) =>
     request<Order>(at('/business/orders'), post({ id: orderId, lines }, 30_000)),
   /** The KYC agent reads both documents before this answers. */
@@ -131,6 +142,15 @@ const LIVE_MS = 10_000
 
 export const shopQueries = {
   catalogue: queryOptions({ queryKey: ['shop', 'catalogue'], queryFn: get<ShopItem[]>('/shop/catalogue'), refetchInterval: LIVE_MS }),
+  /** `taken` is the extra already added, so a later answer does not swap it for another. */
+  addOn: (lines: { sku: string; units: number }[], taken: string | null) =>
+    queryOptions({
+      queryKey: ['shop', 'add-on', lines, taken],
+      queryFn: () => request<AddOn | null>(at('/shop/add-on'), post({ lines, prefer: taken })),
+      enabled: lines.length > 0,
+      placeholderData: keepPreviousData,
+      refetchInterval: LIVE_MS,
+    }),
   orders: queryOptions({ queryKey: ['shop', 'orders'], queryFn: get<Order[]>('/shop/orders'), refetchInterval: LIVE_MS }),
   requirements: queryOptions({ queryKey: ['business', 'requirements'], queryFn: get<Requirements>('/business/requirements'), staleTime: Infinity }),
   profile: queryOptions({ queryKey: ['business', 'profile'], queryFn: get<Business | null>('/business/profile'), refetchInterval: LIVE_MS }),
