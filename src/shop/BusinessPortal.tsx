@@ -1,0 +1,220 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Handshake, Moon, Sunrise } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Banner } from '@astryxdesign/core/Banner'
+import { Button } from '@astryxdesign/core/Button'
+import { Skeleton } from '@astryxdesign/core/Skeleton'
+import { Text } from '@astryxdesign/core/Text'
+import { useToast } from '@astryxdesign/core/Toast'
+import { rupees } from '../format'
+import { noteNavigation } from '../motion'
+import { LoadError, Page } from '../Page'
+import { PictureNote } from '../PictureNote'
+import { ProductArt } from '../products/ProductArt'
+import { Shell } from '../Shell'
+import { useUser } from '../user'
+import { shopApi, shopQueries, type Deal, type OrderWindow, type PackItem } from './api'
+import { Bargain } from './Bargain'
+import { useBasket, useOrderId } from './basket'
+import { closing, opening, packSummary } from './catalogue'
+import { OrderList } from './OrderList'
+import { RegisterForm } from './RegisterForm'
+import { Stepper } from './Stepper'
+import '../pages/offers.css' // the speech bubbles
+
+const MAX_PACKS = 100
+
+type PackCardProps = {
+  item: PackItem
+  count: number
+  deal: Deal | undefined
+  isNight: boolean
+  onCount: (count: number) => void
+  onBargain: () => void
+}
+
+function PackCard({ item, count, deal, isNight, onCount, onBargain }: PackCardProps) {
+  const isGone = item.packs === 0
+  const isAgreed = deal?.status === 'agreed'
+  const canTalk = isNight && !isGone && (!deal || deal.status === 'open' || deal.status === 'final')
+  return (
+    <li className="pack" data-food={item.category} data-gone={isGone}>
+      <div className="pack-art">
+        <ProductArt sku={item.sku} size={84} />
+        <b>×{item.pack_size}</b>
+      </div>
+      <div className="product-body">
+        <Text weight="semibold">{item.name}</Text>
+        <Text type="supporting" color="secondary">Pack of {item.pack_size}</Text>
+        <p className="price">
+          <strong>{rupees(isAgreed ? deal.asking : item.pack_price)}</strong>
+          {isAgreed && <s>{rupees(item.pack_price)}</s>}
+        </p>
+        <Text type="supporting" color="secondary">
+          {isGone ? 'Not enough left for a pack' : `${rupees((isAgreed ? deal.asking : item.pack_price) / item.pack_size)} each, ${rupees(item.unit_price)} in the shop`}
+        </Text>
+        {isAgreed && <Text type="supporting" weight="semibold">Agreed for exactly {deal.packs} {deal.packs === 1 ? 'pack' : 'packs'}</Text>}
+        {!isGone && !isAgreed && <Text type="supporting" color="secondary">{item.packs} {item.packs === 1 ? 'pack' : 'packs'} left</Text>}
+        <div className="pack-buttons">
+          <Stepper name={`packs of ${item.name}`} count={count} max={Math.min(item.packs, MAX_PACKS)} onChange={onCount} />
+          {canTalk && <Button label={deal ? 'Go on bargaining' : 'Bargain'} icon={<Handshake size={18} aria-hidden />} size="lg" onClick={onBargain} />}
+        </div>
+      </div>
+    </li>
+  )
+}
+
+function OrderPage({ window }: { window: OrderWindow }) {
+  const queryClient = useQueryClient()
+  const showToast = useToast()
+  const navigate = useNavigate()
+  const withId = useOrderId()
+  const { email } = useUser()
+  const { basket, set, clear } = useBasket(`rotbusters:packs:${email}`)
+  const [talkingAbout, setTalkingAbout] = useState<string>()
+  const packs = useQuery(shopQueries.packs)
+  const deals = useQuery(shopQueries.deals)
+  const isNight = window.slot === 'night'
+  const { lines, total } = packSummary(packs.data ?? [], basket, deals.data ?? [])
+  const talk = packs.data?.find(({ sku }) => sku === talkingAbout)
+  const dealOf = (sku: string) => deals.data?.find((deal) => deal.sku === sku)
+
+  const place = useMutation({
+    mutationFn: () => {
+      const order = lines.map(({ item, count, deal, price }) => ({ sku: item.sku, packs: count, pack_price: price, deal_id: deal?.id }))
+      return withId(order, (id) => shopApi.orderPacks(id, order))
+    },
+    onSuccess: (order) => {
+      clear()
+      showToast({ body: `Order ${order.code} is placed` })
+      void queryClient.invalidateQueries({ queryKey: ['business'] })
+      noteNavigation('/business/orders')
+      void navigate('/business/orders', { viewTransition: true })
+    },
+    onError: (error) => {
+      showToast({ type: 'error', body: error.message })
+      void queryClient.invalidateQueries({ queryKey: ['business'] })
+    },
+  })
+
+  return (
+    <Page
+      title={isNight ? 'Night order' : 'Morning order'} photo={isNight ? 'team' : 'farmer'}
+      intro={isNight
+        ? 'What the day has left, in packs. Ask for a better price: our negotiator is here until the window closes.'
+        : 'Choose your packs for the day. Collect them from the store and pay at the counter.'}
+      stats={[
+        { label: window.is_demo ? 'Opened by a manager, closes at' : 'This window closes at', value: window.closes_at ? closing(window.closes_at) : undefined, isHighlight: true },
+        { label: 'Products in packs', value: packs.data?.filter((item) => item.packs > 0).length },
+        { label: 'Your order', value: rupees(total) },
+      ]}
+    >
+      <LoadError what="the packs" error={packs.error ?? deals.error} />
+      {packs.data ? (
+        <ul className="packs">
+          {packs.data.map((item) => (
+            <PackCard
+              key={item.sku} item={item} count={Math.min(basket[item.sku] ?? 0, item.packs)} deal={dealOf(item.sku)}
+              isNight={isNight} onCount={(count) => set(item.sku, count)} onBargain={() => setTalkingAbout(item.sku)}
+            />
+          ))}
+        </ul>
+      ) : packs.isPending && <Skeleton height={420} />}
+
+      {lines.length > 0 && (
+        <div className="order-bar">
+          <span>
+            {lines.map(({ item, count, deal }) => `${count} × ${item.name}${deal ? ' (agreed price)' : ''}`).join(', ')}
+          </span>
+          <strong>{rupees(total)}</strong>
+          <Button label="Place order" variant="primary" size="lg" isLoading={place.isPending} onClick={() => place.mutate()} />
+        </div>
+      )}
+      {talk && (
+        <Bargain
+          item={talk} deal={dealOf(talk.sku)} count={Math.min(basket[talk.sku] ?? 0, talk.packs)}
+          onAgreed={(deal) => set(deal.sku, deal.packs)} onClose={() => setTalkingAbout(undefined)}
+        />
+      )}
+    </Page>
+  )
+}
+
+function Closed({ window }: { window: OrderWindow }) {
+  return (
+    <Page
+      title="Ordering is closed" photo="farmer"
+      intro={`The next window opens ${opening(window.next_opens_at)}.`}
+    >
+      <ul className="slots">
+        <li data-next={window.next_slot === 'morning'}>
+          <Sunrise size={32} aria-hidden />
+          <h2>5 to 6 am</h2>
+          <Text>Order packs for the day at bulk prices.</Text>
+        </li>
+        <li data-next={window.next_slot === 'night'}>
+          <Moon size={32} aria-hidden />
+          <h2>10 to 11 pm</h2>
+          <Text>Order from what the day has left, and bargain with our negotiator for a better price.</Text>
+        </li>
+      </ul>
+    </Page>
+  )
+}
+
+function Orders() {
+  const orders = useQuery(shopQueries.packOrders)
+  return (
+    <Page title="My orders" intro="Say the code at the counter to collect an order." photo="team">
+      <LoadError what="your orders" error={orders.error} />
+      {orders.data ? (
+        orders.data.length > 0 ? <OrderList orders={orders.data} /> : (
+          <PictureNote skus={['MILK', 'BUN', 'EGGS']} title="No orders yet" text="An order you place in a window appears here with its code." />
+        )
+      ) : orders.isPending && <Skeleton height={240} />}
+    </Page>
+  )
+}
+
+function Approved({ path }: { path: string }) {
+  const open = useQuery(shopQueries.window)
+  if (path === '/business/orders') return <Orders />
+  if (!open.data) return open.error ? <LoadError what="the ordering window" error={open.error} /> : <Skeleton height={420} />
+  // A new window starts from what the shelf has then.
+  return open.data.slot ? <OrderPage key={open.data.slot} window={open.data} /> : <Closed window={open.data} />
+}
+
+export function BusinessPortal() {
+  const path = useLocation().pathname.replace(/\/$/, '')
+  const profile = useQuery(shopQueries.profile)
+  const business = profile.data
+  const isApproved = business?.status === 'approved'
+  const pages = isApproved ? [{ href: '/business', label: 'Order' }, { href: '/business/orders', label: 'My orders' }] : [{ href: '/business', label: 'Registration' }]
+
+  let page: ReactNode
+  if (!pages.some(({ href }) => href === path) && business !== undefined) page = <Navigate to="/business" replace />
+  else if (isApproved) page = <Approved path={path} />
+  else if (business === undefined) page = profile.error ? <LoadError what="your registration" error={profile.error} /> : <Skeleton height={420} />
+  else if (business?.status === 'waiting') {
+    page = (
+      <Page title="Waiting for approval" intro={`We have the papers of ${business.name}.`} photo="grocer">
+        <PictureNote
+          skus={['MILK', 'BREAD', 'EGGS']} title="A manager is looking at your documents"
+          text="Our agent has checked them. This page changes by itself once the manager has decided."
+        />
+      </Page>
+    )
+  } else {
+    page = (
+      <Page
+        title="Register your business" photo="grocer"
+        intro="Send one identity document and one business proof. Once a manager approves them, you can order in packs."
+      >
+        {business?.note && <Banner status="warning" title="Your last registration was not approved" description={business.note} />}
+        <RegisterForm />
+      </Page>
+    )
+  }
+  return <Shell home="/business" pages={pages} current={path}>{page}</Shell>
+}

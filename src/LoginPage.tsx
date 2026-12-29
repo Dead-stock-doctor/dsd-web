@@ -1,15 +1,17 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Navigate, useSearchParams } from 'react-router-dom'
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl'
 import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { TextInput } from '@astryxdesign/core/TextInput'
-import { api, LOGIN_URL } from './api'
+import { api, LOGIN_URL, type AccountKind } from './api'
 import { Backdrop, PHOTO_CREDIT } from './Backdrop'
 import { Logo } from './Logo'
 import { queries } from './queries'
 import { RouterLink } from './RouterLink'
 import { useTitle } from './title'
+import { homeOf } from './user'
 
 /** Codes the auth service puts in /today?sign_in= when Google sends the browser back. */
 const PROBLEMS: Record<string, string> = {
@@ -30,14 +32,16 @@ const GoogleG = () => (
 
 const MIN_PASSWORD = 10
 
-function PasswordForm({ isNew }: { isNew: boolean }) {
+/** With `kind` it makes a new account of that kind; without, it signs in. */
+function PasswordForm({ kind }: { kind?: AccountKind }) {
+  const isNew = kind !== undefined
   const queryClient = useQueryClient()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [again, setAgain] = useState('')
   const [mistake, setMistake] = useState('')
   const enter = useMutation({
-    mutationFn: () => (isNew ? api.signUp(email, password) : api.signIn(email, password)),
+    mutationFn: () => (kind ? api.signUp(email, password, kind) : api.signIn(email, password)),
     onSuccess: (user) => {
       // Nothing the last person saw may stay for this one.
       queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== 'me' })
@@ -86,6 +90,19 @@ function PasswordForm({ isNew }: { isNew: boolean }) {
   )
 }
 
+const KINDS: Record<AccountKind, { label: string; intro: string }> = {
+  customer: { label: 'Shopping', intro: 'Order fresh food at today’s prices and collect it from the store.' },
+  business: {
+    label: 'Business',
+    intro: 'Buy in packs at bulk prices. After this you send your PAN or Aadhaar and one business proof, and a manager checks them.',
+  },
+  staff: {
+    label: 'Store staff',
+    intro: 'You can view everything straight away. A manager must approve you before you can change prices.',
+  },
+}
+const FIRST_STAFF = 'Yours is the first staff account, so you will be the manager who approves everyone else.'
+
 type LoginProps = {
   problem?: string
   /** Sign-in is not set up on the server, so the dashboard is open to all. */
@@ -99,22 +116,21 @@ type LoginProps = {
  * look the account up itself: that would send AuthGate back to loading, over and over.
  */
 export function Login({ problem, isOff = false, isNew = false }: LoginProps) {
-  const [search] = useSearchParams()
+  const [search, setSearch] = useSearchParams()
   const [hasTriedGoogle, setHasTriedGoogle] = useState(false)
   const options = useQuery(queries.signInOptions)
   useTitle(isNew ? 'Create account' : 'Sign in')
   const message = problem ?? PROBLEMS[search.get('sign_in') ?? '']
-  let intro = 'See today’s prices and what the store has learned.'
-  if (isNew) {
-    intro = options.data?.first
-      ? 'Yours is the first account, so you will be the manager who approves everyone else.'
-      : 'You can view everything straight away. A manager must approve you before you can change prices.'
-  }
+  const asked = search.get('for')
+  const kind: AccountKind = asked === 'business' || asked === 'staff' ? asked : 'customer'
+  const intro = !isNew
+    ? 'Shop, order for your business, or run the store.'
+    : kind === 'staff' && options.data?.first ? FIRST_STAFF : KINDS[kind].intro
   return (
     <main className="login">
       <div className="login-side">
         <Backdrop photo="grocer" />
-        <RouterLink className="login-logo" href="/" aria-label="RotBusters.ai home"><Logo height={60} /></RouterLink>
+        <RouterLink className="login-logo" href="/" aria-label="RotBusters.ai home"><Logo height={48} /></RouterLink>
         <div>
           <p>Good food should reach a table</p>
           <small>{PHOTO_CREDIT}</small>
@@ -123,9 +139,17 @@ export function Login({ problem, isOff = false, isNew = false }: LoginProps) {
       <div className="login-form">
         <div>
           <h1>{isNew ? 'Create account' : 'Sign in'}</h1>
+          {isNew && (
+            <SegmentedControl
+              label="What is the account for?" layout="fill" size="lg" value={kind}
+              onChange={(value) => setSearch({ for: value }, { replace: true })}
+            >
+              {Object.entries(KINDS).map(([value, { label }]) => <SegmentedControlItem key={value} value={value} label={label} />)}
+            </SegmentedControl>
+          )}
           <p>{intro}</p>
           {message && <Banner status="error" title={message} />}
-          <PasswordForm isNew={isNew} />
+          <PasswordForm key={kind} kind={isNew ? kind : undefined} />
           {!isNew && (
             <>
               <div className="or">or</div>
@@ -135,7 +159,7 @@ export function Login({ problem, isOff = false, isNew = false }: LoginProps) {
                 className="google-button"
                 onClick={() => (options.data?.google ? window.location.assign(LOGIN_URL) : setHasTriedGoogle(true))}
               >
-                <GoogleG /> Sign in with Google
+                <GoogleG /> Staff sign-in with Google
               </button>
             </>
           )}
@@ -153,7 +177,7 @@ export function Login({ problem, isOff = false, isNew = false }: LoginProps) {
 
 function Entrance({ isNew }: { isNew: boolean }) {
   const me = useQuery(queries.me)
-  if (me.data?.signed_in) return <Navigate to="/today" replace />
+  if (me.data?.signed_in) return <Navigate to={homeOf(me.data.role)} replace />
   // The auth service answers with a demo user while sign-in is not set up.
   return <Login isOff={me.data?.signed_in === false} isNew={isNew} />
 }

@@ -44,7 +44,7 @@ function Nav() {
   return (
     <header className="nav" data-scrolled={isScrolled}>
       <div className="wrap">
-        <RouterLink className="brand" href="/"><Logo height={60} /></RouterLink>
+        <RouterLink className="brand" href="/"><Logo height={48} /></RouterLink>
         <nav aria-label="Sections">
           {SECTIONS.map(({ href, label }) => <a key={href} href={href}>{label}</a>)}
         </nav>
@@ -95,7 +95,8 @@ export function Home() {
               </p>
               <div className="actions">
                 <RouterLink className="cta" href="/today">Open dashboard</RouterLink>
-                <a className="cta quiet" href="#story">Follow the story</a>
+                <RouterLink className="cta quiet" href="/shop">Shop fresh food</RouterLink>
+                <RouterLink className="cta quiet" href="/business">Buy for a business</RouterLink>
               </div>
             </div>
             <Shelf />
@@ -169,14 +170,15 @@ export function Home() {
             </div>
             <p className="about-note">
               RotBusters.ai is a capstone project by a team of three. It runs on one simulated store:
-              the shoppers, the sales and the clock are generated, and no real customer data is used.
+              its shoppers, most of its sales and its clock are generated. Orders made in the shop take stock from the same
+              shelf, and nothing is charged or delivered.
             </p>
           </div>
         </section>
       </main>
       <footer className="foot">
         <div className="wrap">
-          <Logo height={72} />
+          <Logo height={56} />
           <span>{TAGLINE}</span>
           <nav aria-label="Footer">
             {SECTIONS.map(({ href, label }) => <a key={href} href={href}>{label}</a>)}

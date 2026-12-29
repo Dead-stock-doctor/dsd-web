@@ -11,6 +11,9 @@ const services = {
   learning: 8006,
 }
 
+// The storefront asks who is calling. Here each part of it gets the one role that may use it.
+const demo = { shop: 'customer', business: 'business', manage: 'manager' }
+
 export default defineConfig({
   plugins: [react()],
   server: {
@@ -23,6 +26,16 @@ export default defineConfig({
         target: 'http://localhost:8001',
         rewrite: (path) => path.replace('/api', ''),
       },
+      ...Object.fromEntries(
+        Object.entries(demo).map(([part, role]) => [
+          `/api/storefront/${part}`,
+          {
+            target: 'http://localhost:8011',
+            headers: { 'X-User-Id': `demo-${role}`, 'X-User-Email': 'demo@localhost', 'X-User-Role': role },
+            rewrite: (path: string) => path.replace('/api/storefront', ''),
+          },
+        ]),
+      ),
       ...Object.fromEntries(
         Object.entries(services).map(([name, port]) => [
           `/api/${name}`,

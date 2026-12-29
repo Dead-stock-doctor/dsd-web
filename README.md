@@ -1,7 +1,8 @@
 # web
 
 Manager dashboard (:5173): React, Vite and TypeScript, with Astryx components and Recharts. Pages:
-a public home page (`/`), then Today's prices (`/today`), Offers and deals, Lessons, Learning curve and, for managers, Accounts behind sign-in.
+a public home page (`/`), then Today's prices (`/today`), Inventory, Offers and deals, Orders, Lessons, Learning curve and, for managers, Businesses and Accounts behind sign-in.
+Customers get the shop (`/shop`) and businesses the portal (`/business`), both in `src/shop/`; neither can open the dashboard.
 
 - **Owner:** B
 
@@ -11,7 +12,7 @@ The browser calls only `/api/<service>/...` on its own origin, so no service nee
 
 ```sh
 npm install
-npm run dev      # needs inventory, simulator, orchestrator, memory and learning
+npm run dev      # needs inventory, simulator, orchestrator, memory, learning and storefront
 npm test
 npm run lint
 npm run build

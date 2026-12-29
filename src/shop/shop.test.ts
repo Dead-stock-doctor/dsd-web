@@ -1,0 +1,76 @@
+import { expect, test } from 'vitest'
+import type { Batch } from '../api'
+import { onSale } from '../day'
+import { stockRows } from '../pages/stockRows'
+import type { Deal, PackItem, ShopItem } from './api'
+import { readBasket, setCount } from './basket'
+import { bestDeals, opening, packSummary, search, summary } from './catalogue'
+
+const item = (change: Partial<ShopItem>): ShopItem => ({
+  sku: 'MILK-1L', name: 'Toned milk 1 L', category: 'dairy', price: 60, list_price: 60, units: 10,
+  is_last_day: false, is_top_pick: false, ...change,
+})
+const bread = item({ sku: 'BREAD', name: 'White bread', category: 'bakery', price: 27, list_price: 45 })
+const jam = item({ sku: 'JAM', name: 'Jam', category: 'pantry', price: 99, list_price: 110 })
+
+test('a basket never asks for more than is left', () => {
+  const { lines, total, saved } = summary([item({ units: 2 }), bread], { 'MILK-1L': 5, BREAD: 1, GONE: 3 })
+  expect(lines.map(({ count }) => count)).toEqual([2, 1])
+  expect([total, saved]).toEqual([147, 18])
+})
+
+test('counts are set, removed, and read back safely', () => {
+  expect(setCount({ A: 1 }, 'B', 2)).toEqual({ A: 1, B: 2 })
+  expect(setCount({ A: 1 }, 'A', 0)).toEqual({})
+  expect(readBasket('{"A":2,"B":-1,"C":1.5,"D":"x"}')).toEqual({ A: 2 })
+  for (const broken of [null, 'nonsense', 'null', '[]']) expect(readBasket(broken)).toEqual({})
+})
+
+test('deals are cheaper than usual, in stock, and the best is first', () => {
+  const deals = bestDeals([item({}), jam, bread, item({ sku: 'OLD', price: 1, units: 0 })])
+  expect(deals.map(({ sku }) => sku)).toEqual(['BREAD', 'JAM'])
+})
+
+test('search looks at names and categories', () => {
+  const all = [item({}), bread, jam]
+  expect(search(all, 'MILK toned')).toHaveLength(1)
+  expect(search(all, 'bakery')).toEqual([bread])
+  expect(search(all, 'pizza')).toEqual([])
+  expect(search(all, ' ')).toHaveLength(3)
+})
+
+const pack: PackItem = { sku: 'MILK-1L', name: 'Milk', category: 'dairy', pack_size: 12, pack_price: 663, unit_price: 60, packs: 4 }
+const deal: Deal = {
+  id: 'd', sku: 'MILK-1L', name: 'Milk', pack_size: 12, packs: 2, pack_price: 663, asking: 580, status: 'agreed', offers_left: 2, messages: [],
+}
+
+test('an agreed price counts only for the packs it was agreed for', () => {
+  expect(packSummary([pack], { 'MILK-1L': 2 }, [deal])).toMatchObject({ total: 1160, lines: [{ deal: { id: 'd' } }] })
+  expect(packSummary([pack], { 'MILK-1L': 3 }, [deal]).total).toBe(1989)
+  expect(packSummary([pack], { 'MILK-1L': 2 }, [{ ...deal, status: 'open' }]).total).toBe(1326)
+  expect(packSummary([pack], { 'MILK-1L': 9 }, []).lines[0].count).toBe(4)
+})
+
+test('the next window is named by the day in the store’s time zone', () => {
+  const now = new Date('2026-12-29T17:45:00Z') // 23:15 in India
+  expect(opening('2026-12-29T23:30:00Z', now)).toMatch(/^tomorrow at 5:00/)
+  expect(opening('2026-12-29T16:30:00Z', new Date('2026-12-29T06:00:00Z'))).toMatch(/^today at 10:00/)
+})
+
+const batch = (change: Partial<Batch>): Batch => ({
+  batch_id: 'B-1', sku: 'MILK-1L', name: 'Milk', category: 'dairy', units: 5, list_price: 60, price: 60, hours_to_expiry: 9, status: 'active', ...change,
+})
+
+test('inventory adds up what is on sale and puts what is out last', () => {
+  const rows = stockRows([
+    batch({ status: 'expired', units: 7 }), batch({ batch_id: 'B-2', price: 48 }), batch({ batch_id: 'B-3', units: 20, hours_to_expiry: 33 }),
+    batch({ batch_id: 'B-4', sku: 'A', name: 'Apple', units: 0, status: 'sold_out', price: 10, list_price: 40 }),
+  ])
+  expect(rows.map(({ sku, units, price, original, hoursLeft }) => [sku, units, price, original, hoursLeft])).toEqual([
+    ['MILK-1L', 25, 48, 60, 9], ['A', 0, 40, 40, null],
+  ])
+})
+
+test('restocked food is on the shelf before it has a label', () => {
+  expect(onSale([], [batch({ price: 55 })])).toMatchObject([{ price: 55 }])
+})

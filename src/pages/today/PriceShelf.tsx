@@ -2,6 +2,9 @@ import type { Shelved } from '../../day'
 import { isReduced, percent, rupees } from '../../format'
 import { ProductArt } from '../../products/ProductArt'
 
+/** So few units that they may be gone within the hour. */
+const LOW = 5
+
 export function PriceShelf({ items }: { items: Shelved[] }) {
   return (
     <ul className="board">
@@ -15,6 +18,7 @@ export function PriceShelf({ items }: { items: Shelved[] }) {
               <span>{batch.name}</span>
               <strong>{rupees(price)}</strong>
               {isCut && <s>{rupees(batch.list_price)}</s>}
+              <small data-low={batch.units <= LOW}>{batch.units} left</small>
             </div>
           </li>
         )
