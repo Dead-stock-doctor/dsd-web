@@ -22,6 +22,8 @@ import { average, rupees, wholeRupees } from '../format'
 import { LoadError, Page, type Stat } from '../Page'
 import { PictureNote } from '../PictureNote'
 import { queries } from '../queries'
+import { HStack } from '@astryxdesign/core/HStack'
+import { Token } from '@astryxdesign/core/Token'
 
 const SERIES = [
   { key: 'regret_on', name: 'Learning on', color: 'var(--color-accent)' },
@@ -86,7 +88,7 @@ function summary(points: CurvePoint[]): string {
   return `Day ${best.day} was the best day: only ${wholeRupees(best.missed)} missed. Day ${worst.day} was the hardest, at ${wholeRupees(worst.missed)}.`
 }
 
-function Chart({ points, label }: { points: CurvePoint[]; label: string }) {
+export function Chart({ points, label }: { points: CurvePoint[]; label: string }) {
   const series = SERIES.filter(({ key }) => points.some((point) => point[key] !== null))
   return (
     <ResponsiveContainer width="100%" height={360}>
@@ -152,6 +154,10 @@ export default function LearningCurve() {
       photo="harvest"
       stats={curve.data && headline(curve.data)}
     >
+      <HStack gap={2}>
+        <Token label="Post-mortems: what went wrong each day" size="sm" color="green" href="/post-mortems" />
+        <Token label="Experiments: learning on against off" size="sm" color="green" href="/experiments" />
+      </HStack>
       <LoadError what="the learning curve" error={curve.error} />
       {curve.isPending && <Skeleton height={360} />}
       {curve.data?.length === 0 && (

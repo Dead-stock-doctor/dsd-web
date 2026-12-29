@@ -1,0 +1,18 @@
+.pm-lessons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: var(--spacing-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pm-lesson {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 10px;
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: var(--mint, var(--color-background-card));
+  box-shadow: 0 8px 24px #14532d14;
+}

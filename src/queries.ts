@@ -30,6 +30,14 @@ export const queries = {
   lessons: queryOptions({ queryKey: ['lessons'], queryFn: api.lessons, refetchInterval: SLOW_MS }),
   offers: queryOptions({ queryKey: ['offers'], queryFn: api.offers, refetchInterval: FAST_MS }),
   curve: queryOptions({ queryKey: ['curve'], queryFn: api.curve, refetchInterval: SLOW_MS }),
+  runs: queryOptions({ queryKey: ['runs'], queryFn: api.runs, refetchInterval: SLOW_MS }),
+  postMortem: (day: number, learning?: boolean) =>
+    queryOptions({
+      queryKey: ['postMortem', day, learning ?? null],
+      queryFn: () => api.postMortem(day, learning),
+      refetchInterval: SLOW_MS,
+      retry: false, // a day with no finished night answers 404
+    }),
 }
 
 export const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } })
