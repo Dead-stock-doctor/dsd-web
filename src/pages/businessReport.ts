@@ -1,19 +1,22 @@
 import type { ApprovalRow, CurvePoint, DailyReport } from '../api'
 
-/** Totals over the chosen days for one learning mode (D66). Margin share is margin over revenue. */
+/** Totals over the chosen days for one learning mode (D66). Margin share is margin over revenue. Margin after waste
+ * also takes off what the wasted units cost, so it is revenue minus the cost of every unit that finished (D68). */
 export function totals(rows: DailyReport[]) {
   const sum = (pick: (row: DailyReport) => number) => rows.reduce((total, row) => total + pick(row), 0)
   const revenue = sum((row) => row.revenue)
   const margin = sum((row) => row.gross_margin)
+  const wasteValue = sum((row) => row.waste_value)
   const replayed = rows.every((row) => row.recovered_vs_baseline !== null)
   return {
     revenue,
     margin,
+    marginAfterWaste: margin - wasteValue,
     marginShare: revenue > 0 ? margin / revenue : null,
     markdown: sum((row) => row.markdown_spend),
     sold: sum((row) => row.units_sold),
     wasted: sum((row) => row.units_wasted),
-    wasteValue: sum((row) => row.waste_value),
+    wasteValue,
     recovered: replayed && rows.length > 0 ? sum((row) => row.recovered_vs_baseline ?? 0) : null,
   }
 }

@@ -33,6 +33,8 @@ test('totals add up the chosen days, with margin share and the recovery against 
   expect(t.marginShare).toBeCloseTo(1415 / 4615)
   expect(t.recovered).toBe(115)
   expect(totals([day(1, true, { recovered_vs_baseline: null })]).recovered).toBeNull() // not replayed: no claim
+  // margin after waste: 1115 + 300 - waste 380 - 380 = 655
+  expect(t.marginAfterWaste).toBe(655)
 })
 
 test('per-day points keep learning on and off apart for the shared chart', () => {
@@ -56,6 +58,7 @@ test('shows the KPI row, both charts, and the approvals with proposed and final 
   expect(screen.getByText('Simulated store: every number comes from a recorded simulated run.')).toBeTruthy()
   // learning on has day 2, learning off does not: the totals cover day 1 only (D68)
   expect(screen.getByText('₹1,115')).toBeTruthy()
+  expect(screen.getByText('Margin after waste')).toBeTruthy()
   expect(screen.getByText('Totals cover day 1, the days both runs have. Day 2 is in the charts only.')).toBeTruthy()
   expect(screen.queryByText(/count only each batch's last day/)).toBeNull()
   const table = await screen.findByRole('table')

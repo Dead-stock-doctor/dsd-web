@@ -26,7 +26,8 @@ function kpis(rows: DailyReport[]): Stat[] {
   const t = totals(rows)
   return [
     { label: 'Revenue', value: wholeRupees(t.revenue) },
-    { label: 'Gross margin', value: wholeRupees(t.margin), isHighlight: true },
+    { label: 'Gross margin', value: wholeRupees(t.margin) },
+    { label: 'Margin after waste', value: wholeRupees(t.marginAfterWaste), isHighlight: true },
     { label: 'Margin share', value: t.marginShare === null ? '–' : percent(t.marginShare) },
     { label: 'Given away in markdowns', value: wholeRupees(t.markdown) },
     { label: 'Wasted', value: `${t.wasted} units (${wholeRupees(t.wasteValue)})` },
