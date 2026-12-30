@@ -33,6 +33,8 @@ export type Batch = {
   units: number
   list_price: number
   price: number
+  /** What the store paid per unit; the What-if page's margin uses it. */
+  unit_cost?: number
   hours_to_expiry: number
   status: 'active' | 'sold_out' | 'expired'
 }
@@ -114,6 +116,78 @@ export type LearningRun = {
   days: number
   total_regret: number
   mean_regret: number
+}
+
+/** What-if (D67). Every number is a simulation: replayed with the same shoppers, or recorded in a simulated run. */
+export type ScenarioChannel = 'shelf' | 'offer'
+
+export type ScenarioAction = {
+  batch_id?: string | null
+  category?: string | null
+  /** A fraction of list price. */
+  discount: number
+  from_hour?: number | null
+  channel?: ScenarioChannel
+}
+
+export type ScenarioRequest = { sim_day: number; actions: ScenarioAction[]; real_offers?: boolean }
+
+/** Units left at close are wasted when the batch expires before the store opens again, else carried over. */
+export type ScenarioOutcome = {
+  units_sold: number
+  revenue: number
+  units_left: number
+  units_wasted: number
+  units_carried: number
+}
+
+export type ScenarioBatch = {
+  batch_id: string
+  sku: string
+  category: string
+  list_price: number
+  price: number
+  discount: number
+  channel: ScenarioChannel
+  from_hour: number | null
+  units_open: number
+  simulated: ScenarioOutcome
+  actual: ScenarioOutcome
+}
+
+export type ScenarioResponse = { sim_day: number; simulated: true; batches: ScenarioBatch[] }
+
+/** A batch's recorded result on the day it finished, in one learning mode. */
+export type OutcomeView = {
+  learning_on: boolean
+  sim_day: number
+  batch_id: string
+  category: string
+  revenue: number
+  units_sold: number
+  units_wasted: number
+  actions: { agent: string; action: string; discount: number | null; price: number | null; sim_hour: number }[]
+}
+
+export type WhatIfPresetName = 'never_discount' | 'thirty_at_14' | 'learning_off' | 'actual'
+export type WhatIfAction = 'discount' | 'bundle' | 'offer'
+
+export type WhatIfScenario = {
+  sim_day: number
+  batch_id: string | null
+  category: string | null
+  hour: number
+  action: WhatIfAction
+  discount: number
+}
+
+/** The question read as one preset or one scenario, checked by code; nothing runs until it is confirmed. */
+export type WhatIfParse = {
+  out_of_scope: boolean
+  message: string | null
+  reason: string | null
+  preset: { preset: WhatIfPresetName; sim_day: number } | null
+  scenario: WhatIfScenario | null
 }
 
 /** `signed_in` is false for the demo user, when sign-in is off. */
@@ -225,4 +299,11 @@ export const api = {
   about: () => request<LearningAbout>('/learning/about'),
   postMortem: (day: number, learning?: boolean) =>
     request<PostMortem>(`/learning/postmortems/${day}${learning === undefined ? '' : `?learning=${learning}`}`),
+  outcomes: (day: number, learning: boolean) =>
+    request<OutcomeView[]>(`/learning/outcomes?sim_day=${day}&learning=${learning}`),
+  /** Read-only: the simulator replays the day and changes nothing. */
+  scenario: (body: ScenarioRequest) =>
+    request<ScenarioResponse>('/simulator/scenario', { method: 'POST', body, timeoutMs: 30_000 }),
+  parseWhatIf: (question: string) =>
+    request<WhatIfParse>('/learning/whatif/parse', { method: 'POST', body: { question }, timeoutMs: 40_000 }),
 }

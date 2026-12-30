@@ -1,0 +1,22 @@
+.whatif-day {
+  max-width: 220px;
+}
+.whatif-scenarios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: var(--spacing-5);
+}
+.whatif-params {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--spacing-3);
+  margin: 0;
+}
+.whatif-params dt {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+.whatif-params dd {
+  margin: 0;
+  font-weight: 600;
+}

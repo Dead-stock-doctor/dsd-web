@@ -42,6 +42,10 @@ export const queries = {
     }),
 }
 
+/** Recorded results never change once a day is closed, so these are not polled. */
+export const outcomesQuery = (day: number, learning: boolean) =>
+  queryOptions({ queryKey: ['outcomes', day, learning], queryFn: () => api.outcomes(day, learning), staleTime: 60_000 })
+
 export const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } })
 
 /** Fetches every page's data ahead, so a page slides in complete. Does nothing for a signed-out visitor. */
