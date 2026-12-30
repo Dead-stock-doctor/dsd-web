@@ -31,3 +31,12 @@ test('links the post-mortems and experiments pages, which are not in the top bar
   expect((await screen.findByText(/Post-mortems: what went wrong/)).closest('a')?.getAttribute('href')).toBe('/post-mortems')
   expect(screen.getByText(/Experiments: learning on against off/).closest('a')?.getAttribute('href')).toBe('/experiments')
 })
+
+test('says the curve comes from a simulated store, with its seed and recording date (D65)', async () => {
+  mockApi({
+    'GET /api/learning/curve': [{ sim_day: 1, regret_on: 500, regret_off: 1000 }],
+    'GET /api/learning/about': { seed: 42, recorded_at: '2026-12-30T11:00:00Z' },
+  })
+  renderPage(<LearningCurve />)
+  expect(await screen.findByText('Simulated store, seed 42, recorded 30 Dec 2026')).toBeTruthy()
+})

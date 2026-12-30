@@ -104,6 +104,9 @@ export type PostMortem = {
 }
 
 /** The finished nights of one learning mode. */
+/** What the curve was recorded from (D65). */
+export type LearningAbout = { seed: number; recorded_at: string | null }
+
 export type LearningRun = {
   learning_on: boolean
   first_day: number
@@ -219,6 +222,7 @@ export const api = {
     request<{ prompt_shields: 'on' | 'off' }>('/b2b_agent/safety').then((r) => r.prompt_shields, () => 'off' as const),
   curve: () => request<CurvePoint[]>('/learning/curve'),
   runs: () => request<LearningRun[]>('/learning/runs'),
+  about: () => request<LearningAbout>('/learning/about'),
   postMortem: (day: number, learning?: boolean) =>
     request<PostMortem>(`/learning/postmortems/${day}${learning === undefined ? '' : `?learning=${learning}`}`),
 }

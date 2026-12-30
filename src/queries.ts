@@ -32,6 +32,7 @@ export const queries = {
   promptShields: queryOptions({ queryKey: ['promptShields'], queryFn: api.promptShields, refetchInterval: SLOW_MS }),
   curve: queryOptions({ queryKey: ['curve'], queryFn: api.curve, refetchInterval: SLOW_MS }),
   runs: queryOptions({ queryKey: ['runs'], queryFn: api.runs, refetchInterval: SLOW_MS }),
+  about: queryOptions({ queryKey: ['about'], queryFn: api.about, refetchInterval: SLOW_MS }),
   postMortem: (day: number, learning?: boolean) =>
     queryOptions({
       queryKey: ['postMortem', day, learning ?? null],
