@@ -16,7 +16,7 @@ import { Skeleton } from '@astryxdesign/core/Skeleton'
 import { Table, pixel } from '@astryxdesign/core/Table'
 import { Text } from '@astryxdesign/core/Text'
 import { VStack } from '@astryxdesign/core/VStack'
-import type { CurvePoint } from '../api'
+import type { CurvePoint, LearningAbout } from '../api'
 import { compare, extraProfit, signedRupees } from '../curve'
 import { average, rupees, wholeRupees } from '../format'
 import { LoadError, Page, type Stat } from '../Page'
@@ -145,8 +145,18 @@ export function Chart({ points, label }: { points: CurvePoint[]; label: string }
   )
 }
 
+/** "Simulated store, seed 42, recorded 30 Dec 2026": every number here comes from a simulated run (D65). */
+export function recordedNote(about: LearningAbout | undefined): string | null {
+  if (!about) return null
+  const when = about.recorded_at
+    ? `, recorded ${new Date(about.recorded_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`
+    : ''
+  return `Simulated store, seed ${about.seed}${when}`
+}
+
 export default function LearningCurve() {
   const curve = useQuery(queries.curve)
+  const about = useQuery(queries.about)
   return (
     <Page
       title="Learning curve"
@@ -174,6 +184,7 @@ export default function LearningCurve() {
               <VStack gap={1}>
                 <Heading level={2}>{summary(curve.data)}</Heading>
                 <Text color="secondary">Money missed each day. A lower point is a better day.</Text>
+                {recordedNote(about.data) && <Text type="supporting" color="secondary">{recordedNote(about.data)}</Text>}
               </VStack>
               <Chart points={curve.data} label={`Money missed each day. ${summary(curve.data)} The table below has every number.`} />
             </VStack>
