@@ -167,6 +167,7 @@ export default function LearningCurve() {
       <HStack gap={2}>
         <Token label="Post-mortems: what went wrong each day" size="sm" color="green" href="/post-mortems" />
         <Token label="Experiments: learning on against off" size="sm" color="green" href="/experiments" />
+        <Token label="Business: profit, waste and approvals" size="sm" color="green" href="/business-report" />
       </HStack>
       <LoadError what="the learning curve" error={curve.error} />
       {curve.isPending && <Skeleton height={360} />}
