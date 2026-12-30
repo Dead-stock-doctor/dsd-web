@@ -4,7 +4,7 @@ import { onSale } from '../day'
 import { stockRows } from '../pages/stockRows'
 import type { Deal, PackItem, ShopItem } from './api'
 import { readBasket, setCount } from './basket'
-import { bestDeals, opening, packSummary, search, summary } from './catalogue'
+import { bestDeals, nextOffer, opening, packSummary, search, summary, withOffers } from './catalogue'
 
 const item = (change: Partial<ShopItem>): ShopItem => ({
   sku: 'MILK-1L', name: 'Toned milk 1 L', category: 'dairy', price: 60, list_price: 60, units: 10,
@@ -73,4 +73,17 @@ test('inventory adds up what is on sale and puts what is out last', () => {
 
 test('restocked food is on the shelf before it has a label', () => {
   expect(onSale([], [batch({ price: 55 })])).toMatchObject([{ price: 55 }])
+})
+
+test('the offer box never stays at or above what the store asks', () => {
+  expect(nextOffer(331, 325)).toBe(324)  // the store came down below the old offer
+  expect(nextOffer(250, 325)).toBe(250)  // a lower offer is kept
+  expect(nextOffer(5, 1)).toBe(1)
+})
+
+test("tonight's deals take the live copy of an offer, so a taken offer is no longer an offer", () => {
+  const offer = { id: 'd1', sku: 'MILK-1L', status: 'open', origin: 'agent' } as Deal
+  const taken = { ...offer, status: 'agreed' } as Deal
+  const other = { id: 'd2', sku: 'BREAD', status: 'open', origin: 'agent' } as Deal
+  expect(withOffers([taken], [offer, other])).toEqual([taken, other])
 })

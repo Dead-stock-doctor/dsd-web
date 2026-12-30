@@ -18,7 +18,7 @@ import { useUser } from '../user'
 import { shopApi, shopQueries, type Deal, type OrderWindow, type PackItem } from './api'
 import { Bargain } from './Bargain'
 import { useBasket, useOrderId } from './basket'
-import { closing, opening, packSummary } from './catalogue'
+import { closing, opening, packSummary, withOffers } from './catalogue'
 import { OrderList } from './OrderList'
 import { RegisterForm } from './RegisterForm'
 import { Stepper } from './Stepper'
@@ -39,6 +39,8 @@ type PackCardProps = {
 function PackCard({ item, count, deal, isNight, onCount, onBargain, onTake }: PackCardProps) {
   const isGone = item.packs === 0
   const isAgreed = deal?.status === 'agreed'
+  // An agreed price counts only for exactly the agreed packs; the order bar charges the usual price otherwise.
+  const isAgreedPrice = isAgreed && (count === 0 || count === deal.packs)
   const canTalk = isNight && !isGone && (!deal || deal.status === 'open' || deal.status === 'final')
   const isOffer = deal?.origin === 'agent' && (deal.status === 'open' || deal.status === 'final')
   return (
@@ -51,13 +53,19 @@ function PackCard({ item, count, deal, isNight, onCount, onBargain, onTake }: Pa
         <Text weight="semibold">{item.name}</Text>
         <Text type="supporting" color="secondary">Pack of {item.pack_size}</Text>
         <p className="price">
-          <strong>{rupees(isAgreed ? deal.asking : item.pack_price)}</strong>
-          {isAgreed && <s>{rupees(item.pack_price)}</s>}
+          <strong>{rupees(isAgreedPrice ? deal.asking : item.pack_price)}</strong>
+          {isAgreedPrice && <s>{rupees(item.pack_price)}</s>}
         </p>
         <Text type="supporting" color="secondary">
-          {isGone ? 'Not enough left for a pack' : `${rupees((isAgreed ? deal.asking : item.pack_price) / item.pack_size)} each, ${rupees(item.unit_price)} in the shop`}
+          {isGone ? 'Not enough left for a pack' : `${rupees((isAgreedPrice ? deal.asking : item.pack_price) / item.pack_size)} each, ${rupees(item.unit_price)} in the shop`}
         </Text>
-        {isAgreed && <Text type="supporting" weight="semibold">Agreed for exactly {deal.packs} {deal.packs === 1 ? 'pack' : 'packs'}</Text>}
+        {isAgreed && (
+          <Text type="supporting" weight="semibold">
+            {isAgreedPrice
+              ? `Agreed for exactly ${deal.packs} ${deal.packs === 1 ? 'pack' : 'packs'}`
+              : `The agreed price is for exactly ${deal.packs} ${deal.packs === 1 ? 'pack' : 'packs'}; ${count} ${count === 1 ? 'is' : 'are'} at the usual price`}
+          </Text>
+        )}
         {isOffer && (
           <div className="agent-offer">
             <Badge label="Offer for you" variant="green" />
@@ -91,11 +99,12 @@ function OrderPage({ window }: { window: OrderWindow }) {
   const isNight = window.slot === 'night'
   // The B2B agent's offers for tonight (D70): asked once; they come back as deals.
   const offers = useQuery({ ...shopQueries.offers, enabled: isNight })
-  const offered = new Set((offers.data ?? []).filter(({ status }) => status === 'open' || status === 'final').map(({ sku }) => sku))
+  const tonight = withOffers(deals.data ?? [], offers.data ?? [])  // the live deals win, so a taken offer drops out
+  const offered = new Set(tonight.filter(({ origin, status }) => origin === 'agent' && (status === 'open' || status === 'final')).map(({ sku }) => sku))
+  const { lines, total } = packSummary(packs.data ?? [], basket, tonight)
+  const dealOf = (sku: string) => tonight.find((deal) => deal.sku === sku)
   const shown = [...(packs.data ?? [])].sort((a, b) => Number(offered.has(b.sku)) - Number(offered.has(a.sku)))
-  const { lines, total } = packSummary(packs.data ?? [], basket, deals.data ?? [])
   const talk = packs.data?.find(({ sku }) => sku === talkingAbout)
-  const dealOf = (sku: string) => deals.data?.find((deal) => deal.sku === sku)
 
   const take = useMutation({
     mutationFn: (deal: Deal) => shopApi.acceptDeal(deal.id),
