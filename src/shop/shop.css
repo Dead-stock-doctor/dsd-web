@@ -359,6 +359,14 @@
   background: var(--deep);
   color: #fff;
 }
+.agent-offer {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--deep) 8%, transparent);
+}
 .pack-buttons {
   display: flex;
   flex-wrap: wrap;

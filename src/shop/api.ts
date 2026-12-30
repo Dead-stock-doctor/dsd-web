@@ -78,6 +78,9 @@ export type Deal = {
   status: 'open' | 'final' | 'agreed' | 'ordered'
   offers_left: number
   messages: { from: 'store' | 'buyer'; text: string }[]
+  /** agent: the B2B agent offered it to this business tonight (D70) */
+  origin?: 'buyer' | 'agent'
+  pitch?: string | null
 }
 
 export type Requirements = {
@@ -157,6 +160,8 @@ export const shopQueries = {
   window: queryOptions({ queryKey: ['business', 'window'], queryFn: get<OrderWindow>('/business/window'), refetchInterval: LIVE_MS }),
   packs: queryOptions({ queryKey: ['business', 'packs'], queryFn: get<PackItem[]>('/business/catalogue'), refetchInterval: LIVE_MS }),
   deals: queryOptions({ queryKey: ['business', 'deals'], queryFn: get<Deal[]>('/business/deals'), refetchInterval: LIVE_MS }),
+  /** Asks the B2B agent once a night; its offers then come back with the deals. */
+  offers: queryOptions({ queryKey: ['business', 'offers'], queryFn: get<Deal[]>('/business/offers'), staleTime: Infinity }),
   packOrders: queryOptions({ queryKey: ['business', 'orders'], queryFn: get<Order[]>('/business/orders'), refetchInterval: LIVE_MS }),
   allOrders: queryOptions({ queryKey: ['manage', 'orders'], queryFn: get<Order[]>('/manage/orders'), refetchInterval: LIVE_MS }),
   businesses: queryOptions({ queryKey: ['manage', 'businesses'], queryFn: get<BusinessReview[]>('/manage/businesses'), refetchInterval: LIVE_MS }),
