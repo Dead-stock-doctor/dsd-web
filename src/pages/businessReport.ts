@@ -42,3 +42,18 @@ export function toCsv(rows: ApprovalRow[]): string {
   }
   return [CSV_COLUMNS.map(([, header]) => header).join(','), ...rows.map((row) => CSV_COLUMNS.map(([key]) => cell(row[key])).join(','))].join('\n') + '\n'
 }
+
+/** Days that both runs have (D68): totals compare learning on and off over the same days only. */
+export function sharedDays(rows: DailyReport[]): Set<number> {
+  const on = new Set(rows.filter((row) => row.learning_on).map((row) => row.sim_day))
+  return new Set(rows.filter((row) => !row.learning_on && on.has(row.sim_day)).map((row) => row.sim_day))
+}
+
+/** "days 1 to 10", or the list when the days have gaps. */
+export function dayLabel(days: number[]): string {
+  const sorted = [...days].sort((a, b) => a - b)
+  if (sorted.length === 0) return 'no days'
+  const contiguous = sorted.every((day, i) => i === 0 || day === sorted[i - 1] + 1)
+  if (sorted.length === 1) return `day ${sorted[0]}`
+  return contiguous ? `days ${sorted[0]} to ${sorted[sorted.length - 1]}` : `days ${sorted.join(', ')}`
+}

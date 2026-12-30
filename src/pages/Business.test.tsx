@@ -4,11 +4,11 @@ import { expect, test } from 'vitest'
 import type { ApprovalRow, DailyReport } from '../api'
 import { mockApi, renderPage } from '../test/render'
 import Business from './Business'
-import { perDay, toCsv, totals } from './businessReport'
+import { dayLabel, perDay, sharedDays, toCsv, totals } from './businessReport'
 
 const day = (sim_day: number, learning_on: boolean, change: Partial<DailyReport> = {}): DailyReport => ({
   sim_day, learning_on, batches: 2, revenue: 3615, cost_of_goods: 2500, gross_margin: 1115, markdown_spend: 735,
-  units_sold: 80, units_wasted: 10, waste_value: 380, baseline_revenue: 3450, recovered_vs_baseline: 165, ...change,
+  units_sold: 80, units_wasted: 10, waste_value: 380, baseline_revenue: 3450, recovered_vs_baseline: 165, full_sales: true, ...change,
 })
 const approval = (change: Partial<ApprovalRow> = {}): ApprovalRow => ({
   proposal_id: 'p-1', batch_id: 'B-MILK-001', sku: 'MILK-1L', agent: 'shelf_price', action: 'markdown', tier: 'manager',
@@ -54,7 +54,10 @@ test('shows the KPI row, both charts, and the approvals with proposed and final 
   expect(await screen.findByText('Gross margin per day')).toBeTruthy()
   expect(screen.getByText('Waste per day')).toBeTruthy()
   expect(screen.getByText('Simulated store: every number comes from a recorded simulated run.')).toBeTruthy()
-  expect(screen.getByText('₹1,415')).toBeTruthy() // margin with learning on, days 1 and 2
+  // learning on has day 2, learning off does not: the totals cover day 1 only (D68)
+  expect(screen.getByText('₹1,115')).toBeTruthy()
+  expect(screen.getByText('Totals cover day 1, the days both runs have. Day 2 is in the charts only.')).toBeTruthy()
+  expect(screen.queryByText(/count only each batch's last day/)).toBeNull()
   const table = await screen.findByRole('table')
   await within(table).findByText('demo-manager@example.com')
   expect(within(table).getByText('₹45')).toBeTruthy()
@@ -74,4 +77,21 @@ test('says so when there is nothing to report', async () => {
   renderPage(<Business />)
   expect(await screen.findByText('No finished days yet')).toBeTruthy()
   await waitFor(() => expect(screen.getByRole('button', { name: 'Download CSV' })).toBeTruthy())
+})
+
+
+test('shared days and their label', () => {
+  expect([...sharedDays(DAILY)]).toEqual([1])
+  expect(dayLabel([3, 1, 2])).toBe('days 1 to 3')
+  expect(dayLabel([1, 4])).toBe('days 1, 4')
+  expect(dayLabel([7])).toBe('day 7')
+})
+
+test('warns when a day counts only last days of sales', async () => {
+  mockApi({
+    'GET /api/learning/reports/daily': [day(1, true, { full_sales: false })],
+    'GET /api/inventory/reports/approvals': [],
+  })
+  renderPage(<Business />)
+  expect(await screen.findByText(/count only each batch's last day of sales/)).toBeTruthy()
 })

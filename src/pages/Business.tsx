@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
+import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { Card } from '@astryxdesign/core/Card'
 import { Heading } from '@astryxdesign/core/Heading'
@@ -15,7 +16,7 @@ import { agentName, percent, rupees, wholeRupees } from '../format'
 import { LoadError, Page, type Stat } from '../Page'
 import { PictureNote } from '../PictureNote'
 import { queries } from '../queries'
-import { perDay, toCsv, totals } from './businessReport'
+import { dayLabel, perDay, sharedDays, toCsv, totals } from './businessReport'
 import { Chart } from './LearningCurve'
 
 type Mode = 'on' | 'off'
@@ -68,7 +69,13 @@ export default function Business() {
   const inRange = (day: number) => (first === ALL || day >= Number(first)) && (last === ALL || day <= Number(last))
   const shownMode: Mode = hasBoth ? mode : rows.some((row) => row.learning_on) ? 'on' : 'off'
   const chosen = rows.filter((row) => inRange(row.sim_day))
-  const forKpis = chosen.filter((row) => row.learning_on === (shownMode === 'on'))
+  // With both runs, totals cover only the days both have, so on and off are compared over the same days (D68).
+  const shared = sharedDays(chosen)
+  const forKpis = chosen.filter(
+    (row) => row.learning_on === (shownMode === 'on') && (!hasBoth || shared.has(row.sim_day)),
+  )
+  const left = hasBoth ? [...new Set(chosen.map((row) => row.sim_day))].filter((day) => !shared.has(day)) : []
+  const partial = chosen.some((row) => !row.full_sales)
 
   const [day, setDay] = useState<string>(ALL)
   const [agent, setAgent] = useState<string>(ALL)
@@ -88,6 +95,18 @@ export default function Business() {
       stats={forKpis.length > 0 ? kpis(forKpis) : undefined}
     >
       <Text type="supporting" color="secondary">Simulated store: every number comes from a recorded simulated run.</Text>
+      {forKpis.length > 0 && hasBoth && (
+        <Text type="supporting" color="secondary">
+          {`Totals cover ${dayLabel([...shared])}, the days both runs have.`}
+          {left.length > 0 && ` ${dayLabel(left).replace(/^d/, 'D')} ${left.length === 1 ? 'is' : 'are'} in the charts only.`}
+        </Text>
+      )}
+      {partial && (
+        <Banner
+          status="warning"
+          title="Revenue and margin on some days count only each batch's last day of sales. Waste is complete. Load a run recorded after D68 for full figures."
+        />
+      )}
       <LoadError what="the daily report" error={daily.error} />
       {daily.isPending && <Skeleton height={360} />}
       {daily.data?.length === 0 && (
