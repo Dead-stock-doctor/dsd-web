@@ -120,6 +120,7 @@ export type DailyReport = {
   waste_value: number
   baseline_revenue: number | null
   recovered_vs_baseline: number | null
+  full_sales: boolean
 }
 
 /** One decided price (D66). */
