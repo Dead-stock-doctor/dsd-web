@@ -106,6 +106,41 @@ export type PostMortem = {
 }
 
 /** The finished nights of one learning mode. */
+/** One simulated day's money for one learning mode (D66). */
+export type DailyReport = {
+  sim_day: number
+  learning_on: boolean
+  batches: number
+  revenue: number
+  cost_of_goods: number
+  gross_margin: number
+  markdown_spend: number
+  units_sold: number
+  units_wasted: number
+  waste_value: number
+  baseline_revenue: number | null
+  recovered_vs_baseline: number | null
+}
+
+/** One decided price (D66). */
+export type ApprovalRow = {
+  proposal_id: string
+  batch_id: string
+  sku: string
+  agent: string
+  action: string
+  tier: 'auto' | 'manager'
+  proposed_price: number | null
+  final_price: number | null
+  override: boolean
+  approved_by: string | null
+  sim_day: number
+  sim_hour: number
+  lesson_ids: string[]
+}
+
+export type ApprovalFilters = { day?: number; agent?: string; tier?: string; approver?: string }
+
 /** What the curve was recorded from (D65). */
 export type LearningAbout = { seed: number; recorded_at: string | null }
 
@@ -297,6 +332,13 @@ export const api = {
   curve: () => request<CurvePoint[]>('/learning/curve'),
   runs: () => request<LearningRun[]>('/learning/runs'),
   about: () => request<LearningAbout>('/learning/about'),
+  dailyReport: () => request<DailyReport[]>('/learning/reports/daily'),
+  approvals: (filters: ApprovalFilters) => {
+    const query = new URLSearchParams(
+      Object.entries(filters).flatMap(([key, value]) => (value === undefined || value === '' ? [] : [[key, String(value)]])),
+    ).toString()
+    return request<ApprovalRow[]>(`/inventory/reports/approvals${query ? `?${query}` : ''}`)
+  },
   postMortem: (day: number, learning?: boolean) =>
     request<PostMortem>(`/learning/postmortems/${day}${learning === undefined ? '' : `?learning=${learning}`}`),
   outcomes: (day: number, learning: boolean) =>
