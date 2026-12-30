@@ -9,6 +9,8 @@ export type Proposal = {
   list_price: number
   price: number | null
   floor_price: number
+  /** Below it an override sells at a loss and needs confirming (D64). */
+  unit_cost?: number | null
   agent: string
   action: string
   items: string[]
@@ -192,10 +194,11 @@ export const api = {
         request<Proposal[]>('/inventory/proposals?status=overridden'),
       ])
     ).flat(),
-  approve: (proposalId: string, overridePrice?: number) =>
+  /** `confirm` approves an override below unit cost; below the floor the server refuses (D64). */
+  approve: (proposalId: string, overridePrice?: number, confirm = false) =>
     request<Proposal>(`/inventory/proposals/${encodeURIComponent(proposalId)}/approve`, {
       method: 'POST',
-      body: overridePrice === undefined ? {} : { price: overridePrice },
+      body: overridePrice === undefined ? {} : confirm ? { price: overridePrice, confirm: true } : { price: overridePrice },
     }),
   batches: () => request<Batch[]>('/inventory/batches'),
   /** `key` names this delivery, so sending it twice brings it once. */
@@ -211,6 +214,9 @@ export const api = {
       body: { status },
     }),
   offers: () => request<Offer[]>('/orchestrator/offers?status=all'),
+  /** Prompt Shields on café replies; the b2b agent is a stretch service, so a failure means off. */
+  promptShields: () =>
+    request<{ prompt_shields: 'on' | 'off' }>('/b2b_agent/safety').then((r) => r.prompt_shields, () => 'off' as const),
   curve: () => request<CurvePoint[]>('/learning/curve'),
   runs: () => request<LearningRun[]>('/learning/runs'),
   postMortem: (day: number, learning?: boolean) =>

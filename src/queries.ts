@@ -29,6 +29,7 @@ export const queries = {
   batches: queryOptions({ queryKey: ['batches'], queryFn: api.batches, refetchInterval: FAST_MS }),
   lessons: queryOptions({ queryKey: ['lessons'], queryFn: api.lessons, refetchInterval: SLOW_MS }),
   offers: queryOptions({ queryKey: ['offers'], queryFn: api.offers, refetchInterval: FAST_MS }),
+  promptShields: queryOptions({ queryKey: ['promptShields'], queryFn: api.promptShields, refetchInterval: SLOW_MS }),
   curve: queryOptions({ queryKey: ['curve'], queryFn: api.curve, refetchInterval: SLOW_MS }),
   runs: queryOptions({ queryKey: ['runs'], queryFn: api.runs, refetchInterval: SLOW_MS }),
   postMortem: (day: number, learning?: boolean) =>

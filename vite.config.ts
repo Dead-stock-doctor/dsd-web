@@ -9,6 +9,7 @@ const services = {
   orchestrator: 8010,
   memory: 8005,
   learning: 8006,
+  b2b_agent: 8204,
 }
 
 // The storefront asks who is calling. Here each part of it gets the one role that may use it.

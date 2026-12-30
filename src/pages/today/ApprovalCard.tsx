@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { AlertDialog } from '@astryxdesign/core/AlertDialog'
 import { Clock } from 'lucide-react'
 import { Button } from '@astryxdesign/core/Button'
 import { Heading } from '@astryxdesign/core/Heading'
@@ -8,7 +9,7 @@ import { NumberInput } from '@astryxdesign/core/NumberInput'
 import { Text } from '@astryxdesign/core/Text'
 import { useToast } from '@astryxdesign/core/Toast'
 import { Agent } from '../../Agent'
-import { api, type Proposal } from '../../api'
+import { api, ApiError, type Proposal } from '../../api'
 import { useBatch, useFood, useProductName } from '../../batches'
 import { isPrivate } from '../../day'
 import { cut, rupees, timeLeft } from '../../format'
@@ -24,19 +25,28 @@ function Approval({ proposal, name }: { proposal: Proposal; name: string }) {
   const showToast = useToast()
   const queryClient = useQueryClient()
   const user = useUser()
+  const [isConfirming, setIsConfirming] = useState(false)
   const isOverride = price !== proposal.price
-  const isBelowFloor = price < proposal.floor_price
+  // D64: an override may not go below the floor; below unit cost it sells at a loss, so ask first.
+  const isBelowFloor = isOverride && price < proposal.floor_price
+  const isBelowCost = isOverride && proposal.unit_cost != null && price < proposal.unit_cost
 
   const approve = useMutation({
-    mutationFn: () => api.approve(proposal.proposal_id, isOverride ? price : undefined),
+    mutationFn: (confirm: boolean) => api.approve(proposal.proposal_id, isOverride ? price : undefined, confirm),
     onSuccess: () => {
+      setIsConfirming(false)
       showToast({ body: `${name} approved at ${rupees(price)}` })
       queryClient.setQueryData<Proposal[]>(['proposals'], (rows) =>
         rows?.filter((row) => row.proposal_id !== proposal.proposal_id),
       )
       return queryClient.invalidateQueries()
     },
-    onError: (error) => showToast({ type: 'error', body: `${name} was not approved. ${error.message}` }),
+    onError: (error) => {
+      // The server asks for a confirmation the page did not know it needed (no unit cost in the view).
+      if (error instanceof ApiError && error.status === 428) return setIsConfirming(true)
+      setIsConfirming(false)
+      showToast({ type: 'error', body: `${name} was not approved. ${error.message}` })
+    },
   })
 
   if (user.role !== 'manager') return <Text color="secondary">Waiting for a manager</Text>
@@ -57,17 +67,33 @@ function Approval({ proposal, name }: { proposal: Proposal; name: string }) {
         isDisabled={approve.isPending}
         status={
           isBelowFloor
-            ? { type: 'warning', message: `Below the ${rupees(proposal.floor_price)} floor` }
-            : undefined
+            ? { type: 'error', message: `Not allowed below the ${rupees(proposal.floor_price)} floor` }
+            : isBelowCost
+              ? { type: 'warning', message: `Below the ${rupees(proposal.unit_cost ?? 0)} cost` }
+              : undefined
         }
       />
       <Button
         label={isOverride ? `Set to ${rupees(price)}` : 'Approve'}
         variant="primary"
         size="lg"
-        isLoading={approve.isPending}
-        isDisabled={isUnreadable}
-        onClick={() => approve.mutate()}
+        isLoading={approve.isPending && !isConfirming}
+        isDisabled={isUnreadable || isBelowFloor}
+        onClick={() => (isBelowCost ? setIsConfirming(true) : approve.mutate(false))}
+      />
+      <AlertDialog
+        isOpen={isConfirming}
+        onOpenChange={setIsConfirming}
+        title={`Sell ${name} below cost?`}
+        description={
+          `${rupees(price)} is below what this batch cost` +
+          (proposal.unit_cost != null ? ` (${rupees(proposal.unit_cost)} a unit)` : '') +
+          ', so every unit sold at this price loses money.'
+        }
+        cancelLabel="Keep the price"
+        actionLabel={`Set to ${rupees(price)}`}
+        isActionLoading={approve.isPending}
+        onAction={() => approve.mutate(true)}
       />
     </HStack>
   )

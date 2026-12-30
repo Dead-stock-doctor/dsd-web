@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import type { Batch, Label, Proposal } from '../api'
 import { mockApi, renderPage } from '../test/render'
@@ -47,4 +47,53 @@ test('says all clear when nothing waits', async () => {
   api([])
   renderPage(<TodaysPrices />)
   expect(await screen.findByText('All clear')).toBeTruthy()
+})
+
+async function typePrice(value: string) {
+  const input = await screen.findByLabelText('Price for Milk 1 L')
+  fireEvent.change(input, { target: { value } })
+  fireEvent.blur(input)
+}
+
+const approveCall = (fetchMock: ReturnType<typeof api>) =>
+  fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')
+
+test('an override below the floor cannot be sent (D64)', async () => {
+  const fetchMock = api([proposal({ floor_price: 30, unit_cost: 38 })])
+  renderPage(<TodaysPrices />)
+  await typePrice('25')
+  expect(await screen.findByText('Not allowed below the ₹30 floor')).toBeTruthy()
+  const button = screen.getByRole('button', { name: 'Set to ₹25' }) as HTMLButtonElement
+  expect(button.disabled || button.getAttribute('aria-disabled') === 'true').toBe(true)
+  fireEvent.click(button)
+  expect(approveCall(fetchMock)).toBeUndefined()
+})
+
+test('an override below unit cost asks first, then sends confirm (D64)', async () => {
+  const fetchMock = api([proposal({ floor_price: 30, unit_cost: 38 })])
+  renderPage(<TodaysPrices />)
+  await typePrice('34')
+  expect(await screen.findByText('Below the ₹38 cost')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Set to ₹34' }))
+  const dialog = await screen.findByRole('alertdialog')
+  expect(dialog.textContent).toContain('Sell Milk 1 L below cost?')
+  expect(approveCall(fetchMock)).toBeUndefined() // nothing sent before the manager says yes
+
+  fireEvent.click(screen.getByRole('button', { name: 'Keep the price' }))
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+  expect(approveCall(fetchMock)).toBeUndefined()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Set to ₹34' }))
+  const again = await screen.findByRole('alertdialog')
+  fireEvent.click(within(again).getByRole('button', { name: 'Set to ₹34' }))
+  await waitFor(() => expect(JSON.parse(String(approveCall(fetchMock)?.[1]?.body))).toEqual({ price: 34, confirm: true }))
+})
+
+test('an override at or above cost goes straight through without confirm', async () => {
+  const fetchMock = api([proposal({ floor_price: 30, unit_cost: 38 })])
+  renderPage(<TodaysPrices />)
+  await typePrice('40')
+  fireEvent.click(await screen.findByRole('button', { name: 'Set to ₹40' }))
+  await waitFor(() => expect(JSON.parse(String(approveCall(fetchMock)?.[1]?.body))).toEqual({ price: 40 }))
+  expect(screen.queryByRole('alertdialog')).toBeNull()
 })
