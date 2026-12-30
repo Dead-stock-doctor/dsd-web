@@ -9,6 +9,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { rupees } from '../format'
 import { shopApi, shopQueries, type Deal, type PackItem } from './api'
+import { nextOffer } from './catalogue'
 import { Stepper } from './Stepper'
 
 type BargainProps = {
@@ -24,7 +25,7 @@ type BargainProps = {
 export function Bargain({ item, deal, count, onAgreed, onClose }: BargainProps) {
   const queryClient = useQueryClient()
   const [packs, setPacks] = useState(Math.max(count, 1))
-  const [price, setPrice] = useState(Math.round(item.pack_price * 0.8))
+  const [price, setPrice] = useState(nextOffer(Math.round(item.pack_price * 0.8), deal?.asking ?? item.pack_price))
   const [text, setText] = useState('')
   const log = useRef<HTMLOListElement>(null)
   // In braces: newer browsers return a promise from scrollTo, and React would call it as the clean-up.
@@ -39,6 +40,7 @@ export function Bargain({ item, deal, count, onAgreed, onClose }: BargainProps) 
         ...deals.filter(({ id }) => id !== next.id), next,
       ])
       setText('')
+      setPrice((price) => nextOffer(price, next.asking))
       if (next.status === 'agreed') onAgreed(next)
     },
   })

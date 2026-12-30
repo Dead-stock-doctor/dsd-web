@@ -49,6 +49,12 @@ export function packSummary(items: PackItem[], basket: Basket, deals: Deal[]) {
   return { lines, total: lines.reduce((sum, { count, price }) => sum + count * price, 0) }
 }
 
+/** Tonight's deals: the live list, plus the agent's offers it has not picked up yet (D70). */
+export const withOffers = (deals: Deal[], offers: Deal[]) => [...deals, ...offers.filter(({ id }) => !deals.some((deal) => deal.id === id))]
+
+/** The offer box after the store answers: never at or above what the store now asks. */
+export const nextOffer = (price: number, asking: number) => Math.max(1, Math.min(price, Math.ceil(asking) - 1))
+
 const clock = (time: string) =>
   new Date(time).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' })
 const dayOf = (time: Date) => time.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })
