@@ -1,5 +1,5 @@
 import { QueryClient, notifyManager, queryOptions } from '@tanstack/react-query'
-import { ApiError, api, type User } from './api'
+import { ApiError, api, type ApprovalFilters, type User } from './api'
 
 const DEMO: User = { email: 'demo@localhost', role: 'manager', signed_in: false }
 
@@ -33,6 +33,9 @@ export const queries = {
   curve: queryOptions({ queryKey: ['curve'], queryFn: api.curve, refetchInterval: SLOW_MS }),
   runs: queryOptions({ queryKey: ['runs'], queryFn: api.runs, refetchInterval: SLOW_MS }),
   about: queryOptions({ queryKey: ['about'], queryFn: api.about, refetchInterval: SLOW_MS }),
+  dailyReport: queryOptions({ queryKey: ['dailyReport'], queryFn: api.dailyReport, refetchInterval: SLOW_MS }),
+  approvals: (filters: ApprovalFilters) =>
+    queryOptions({ queryKey: ['approvals', filters], queryFn: () => api.approvals(filters), refetchInterval: SLOW_MS }),
   postMortem: (day: number, learning?: boolean) =>
     queryOptions({
       queryKey: ['postMortem', day, learning ?? null],

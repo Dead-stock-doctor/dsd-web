@@ -17,6 +17,7 @@ export const loadLearningCurve = () => import('./pages/LearningCurve')
 const LearningCurve = lazy(loadLearningCurve)
 const Experiments = lazy(() => import('./pages/Experiments'))
 const PostMortems = lazy(() => import('./pages/PostMortems'))
+const Business = lazy(() => import('./pages/Business'))
 
 type PageLink = {
   href: string
@@ -38,6 +39,7 @@ const PAGES: PageLink[] = [
   { href: '/learning-curve', label: 'Learning', Page: LearningCurve },
   { href: '/post-mortems', label: 'Post-mortems', Page: PostMortems, inMenu: false },
   { href: '/experiments', label: 'Experiments', Page: Experiments, inMenu: false },
+  { href: '/business-report', label: 'Business', Page: Business, inMenu: false },
   { href: '/accounts', label: 'Accounts', Page: Accounts, who: 'signed-in manager' },
 ]
 
