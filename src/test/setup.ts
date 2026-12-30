@@ -24,3 +24,12 @@ if (isBrowser) {
   })) as unknown as typeof window.matchMedia
   Element.prototype.scrollIntoView ??= function scrollIntoView() {}
 }
+if (isBrowser && !HTMLDialogElement.prototype.showModal) {
+  // jsdom has <dialog> but not its modal methods; open and close are enough for the page tests.
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) { this.open = true }
+  HTMLDialogElement.prototype.show = function show(this: HTMLDialogElement) { this.open = true }
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+    this.open = false
+    this.dispatchEvent(new Event('close'))
+  }
+}

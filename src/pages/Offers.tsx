@@ -72,14 +72,31 @@ function Deal({ row, today }: OfferProps) {
   )
 }
 
-type SectionProps = { title: string; children: ReactNode }
+type SectionProps = { title: string; children: ReactNode; aside?: ReactNode }
 
-const Section = ({ title, children }: SectionProps) => (
+const Section = ({ title, children, aside }: SectionProps) => (
   <VStack gap={4} as="section">
-    <Heading level={2}>{title}</Heading>
+    <HStack gap={3} vAlign="center" wrap="wrap">
+      <Heading level={2}>{title}</Heading>
+      {aside}
+    </HStack>
     {children}
   </VStack>
 )
+
+/** Says plainly whether café replies were screened, so the demo never implies a check that did not run. */
+function ShieldsStatus() {
+  const shields = useQuery(queries.promptShields)
+  if (shields.data === undefined) return null
+  const on = shields.data === 'on'
+  return (
+    <span title={on
+      ? 'Café replies are checked by Azure AI Content Safety Prompt Shields before an agent reads them.'
+      : 'Not configured: café replies are not screened by Prompt Shields. They are still treated as data only.'}>
+      <Badge variant={on ? 'success' : 'warning'} label={`Prompt Shields: ${shields.data}`} />
+    </span>
+  )
+}
 
 /** The newest are first; older ones stay in the database. */
 const SHOWN = 20
@@ -124,7 +141,7 @@ export function Offers() {
               />
             )}
           </Section>
-          <Section title="Café deals">
+          <Section title="Café deals" aside={<ShieldsStatus />}>
             {cafes.length > 0 ? (
               <ul className="deals">
                 {cafes.map((row) => <Deal key={row.proposal_id} row={row} today={today} />)}
