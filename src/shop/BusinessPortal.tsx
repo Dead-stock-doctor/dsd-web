@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Handshake, Moon, Sunrise } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Badge } from '@astryxdesign/core/Badge'
 import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { Skeleton } from '@astryxdesign/core/Skeleton'
@@ -32,12 +33,14 @@ type PackCardProps = {
   isNight: boolean
   onCount: (count: number) => void
   onBargain: () => void
+  onTake: () => void
 }
 
-function PackCard({ item, count, deal, isNight, onCount, onBargain }: PackCardProps) {
+function PackCard({ item, count, deal, isNight, onCount, onBargain, onTake }: PackCardProps) {
   const isGone = item.packs === 0
   const isAgreed = deal?.status === 'agreed'
   const canTalk = isNight && !isGone && (!deal || deal.status === 'open' || deal.status === 'final')
+  const isOffer = deal?.origin === 'agent' && (deal.status === 'open' || deal.status === 'final')
   return (
     <li className="pack" data-food={item.category} data-gone={isGone}>
       <div className="pack-art">
@@ -55,10 +58,20 @@ function PackCard({ item, count, deal, isNight, onCount, onBargain }: PackCardPr
           {isGone ? 'Not enough left for a pack' : `${rupees((isAgreed ? deal.asking : item.pack_price) / item.pack_size)} each, ${rupees(item.unit_price)} in the shop`}
         </Text>
         {isAgreed && <Text type="supporting" weight="semibold">Agreed for exactly {deal.packs} {deal.packs === 1 ? 'pack' : 'packs'}</Text>}
+        {isOffer && (
+          <div className="agent-offer">
+            <Badge label="Offer for you" variant="green" />
+            {deal.pitch && <Text type="supporting">{deal.pitch}</Text>}
+            <Text type="supporting" weight="semibold">
+              {`${deal.packs} ${deal.packs === 1 ? 'pack' : 'packs'} at ${rupees(deal.asking)} a pack`}
+            </Text>
+          </div>
+        )}
         {!isGone && !isAgreed && <Text type="supporting" color="secondary">{item.packs} {item.packs === 1 ? 'pack' : 'packs'} left</Text>}
         <div className="pack-buttons">
           <Stepper name={`packs of ${item.name}`} count={count} max={Math.min(item.packs, MAX_PACKS)} onChange={onCount} />
-          {canTalk && <Button label={deal ? 'Go on bargaining' : 'Bargain'} icon={<Handshake size={18} aria-hidden />} size="lg" onClick={onBargain} />}
+          {isOffer && <Button label="Take the offer" variant="primary" size="lg" onClick={onTake} />}
+          {canTalk && <Button label={deal && !(isOffer && deal.offers_left === 4) ? 'Go on bargaining' : 'Bargain'} icon={<Handshake size={18} aria-hidden />} size="lg" onClick={onBargain} />}
         </div>
       </div>
     </li>
@@ -76,9 +89,23 @@ function OrderPage({ window }: { window: OrderWindow }) {
   const packs = useQuery(shopQueries.packs)
   const deals = useQuery(shopQueries.deals)
   const isNight = window.slot === 'night'
+  // The B2B agent's offers for tonight (D70): asked once; they come back as deals.
+  const offers = useQuery({ ...shopQueries.offers, enabled: isNight })
+  const offered = new Set((offers.data ?? []).filter(({ status }) => status === 'open' || status === 'final').map(({ sku }) => sku))
+  const shown = [...(packs.data ?? [])].sort((a, b) => Number(offered.has(b.sku)) - Number(offered.has(a.sku)))
   const { lines, total } = packSummary(packs.data ?? [], basket, deals.data ?? [])
   const talk = packs.data?.find(({ sku }) => sku === talkingAbout)
   const dealOf = (sku: string) => deals.data?.find((deal) => deal.sku === sku)
+
+  const take = useMutation({
+    mutationFn: (deal: Deal) => shopApi.acceptDeal(deal.id),
+    onSuccess: (deal) => {
+      queryClient.setQueryData<Deal[]>(shopQueries.deals.queryKey, (all = []) => [...all.filter(({ id }) => id !== deal.id), deal])
+      set(deal.sku, deal.packs)
+      showToast({ body: `${deal.name}: ${deal.packs} ${deal.packs === 1 ? 'pack' : 'packs'} at ${rupees(deal.asking)} added to your order` })
+    },
+    onError: (error) => showToast({ type: 'error', body: error.message }),
+  })
 
   const place = useMutation({
     mutationFn: () => {
@@ -111,14 +138,21 @@ function OrderPage({ window }: { window: OrderWindow }) {
       ]}
     >
       <LoadError what="the packs" error={packs.error ?? deals.error} />
+      {offered.size > 0 && (
+        <Banner status="info" title={`Our agent has ${offered.size === 1 ? 'an offer' : `${offered.size} offers`} for you tonight`} description="Food close to its date, at a lower price. Take an offer as it is, or bargain." />
+      )}
       {packs.data ? (
         <ul className="packs">
-          {packs.data.map((item) => (
-            <PackCard
-              key={item.sku} item={item} count={Math.min(basket[item.sku] ?? 0, item.packs)} deal={dealOf(item.sku)}
-              isNight={isNight} onCount={(count) => set(item.sku, count)} onBargain={() => setTalkingAbout(item.sku)}
-            />
-          ))}
+          {shown.map((item) => {
+            const deal = dealOf(item.sku)
+            return (
+              <PackCard
+                key={item.sku} item={item} count={Math.min(basket[item.sku] ?? 0, item.packs)} deal={deal}
+                isNight={isNight} onCount={(count) => set(item.sku, count)} onBargain={() => setTalkingAbout(item.sku)}
+                onTake={() => deal && take.mutate(deal)}
+              />
+            )
+          })}
         </ul>
       ) : packs.isPending && <Skeleton height={420} />}
 
