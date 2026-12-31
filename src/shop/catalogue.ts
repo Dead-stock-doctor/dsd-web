@@ -64,3 +64,18 @@ export const closing = (time: string) => clock(time)
 /** "today at 10:00 pm", in the store's time zone. */
 export const opening = (time: string, now = new Date()) =>
   `${dayOf(new Date(time)) === dayOf(now) ? 'today' : 'tomorrow'} at ${clock(time)}`
+
+/** What became of an agent's offer, in words (D72). */
+export const OUTCOME = {
+  taken: { label: 'Taken', variant: 'green' },
+  bargained: { label: 'Bargained, bought', variant: 'green' },
+  no_deal: { label: 'Bargained, no deal', variant: 'yellow' },
+  ignored: { label: 'Ignored', variant: 'red' },
+  open: { label: 'Waiting', variant: 'neutral' },
+} as const
+
+/** Share of the offers whose fate is known that a business bought; null before any is known. */
+export const takeRate = ({ taken, bargained, no_deal, ignored }: { taken: number; bargained: number; no_deal: number; ignored: number }) => {
+  const known = taken + bargained + no_deal + ignored
+  return known ? (taken + bargained) / known : null
+}

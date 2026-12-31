@@ -87,8 +87,10 @@ export function Bargain({ item, deal, count, onAgreed, onClose }: BargainProps) 
               <HStack gap={3} vAlign="center" wrap="wrap">
                 <Button
                   label={`Take it at ${rupees(deal.asking)}`} size="lg" isDisabled={talk.isPending}
+                  variant={deal.status === 'final' ? 'primary' : undefined}
                   onClick={() => talk.mutate(() => shopApi.acceptDeal(deal.id))}
                 />
+                {deal.status === 'final' && <Button label="Back to the order" size="lg" isDisabled={talk.isPending} onClick={onClose} />}
                 <Text color="secondary">
                   {deal.status === 'open' ? `${deal.offers_left} ${deal.offers_left === 1 ? 'offer' : 'offers'} left` : 'This is the last price'}
                 </Text>

@@ -83,6 +83,40 @@ export type Deal = {
   pitch?: string | null
 }
 
+/** What became of one of the B2B agent's offers (D72). `discount` is a fraction of the pack price. */
+export type AgentDeal = {
+  id: string
+  business: string
+  business_type: string
+  sku: string
+  name: string
+  category: string | null
+  packs: number
+  pack_price: number
+  price: number
+  discount: number
+  rounds: number
+  outcome: 'taken' | 'bargained' | 'no_deal' | 'ignored' | 'open'
+  ordered: boolean
+  recovered: number
+  slot_id: string
+  created_at: string
+}
+
+export type AgentDeals = {
+  summary: {
+    offers: number
+    taken: number
+    bargained: number
+    no_deal: number
+    ignored: number
+    open: number
+    recovered: number
+    average_discount: number | null
+  }
+  offers: AgentDeal[]
+}
+
 export type Requirements = {
   ids: Record<string, string>
   proofs: Record<string, string>
@@ -164,5 +198,6 @@ export const shopQueries = {
   offers: queryOptions({ queryKey: ['business', 'offers'], queryFn: get<Deal[]>('/business/offers'), staleTime: Infinity }),
   packOrders: queryOptions({ queryKey: ['business', 'orders'], queryFn: get<Order[]>('/business/orders'), refetchInterval: LIVE_MS }),
   allOrders: queryOptions({ queryKey: ['manage', 'orders'], queryFn: get<Order[]>('/manage/orders'), refetchInterval: LIVE_MS }),
+  agentDeals: queryOptions({ queryKey: ['manage', 'agent-deals'], queryFn: get<AgentDeals>('/manage/agent-deals'), refetchInterval: LIVE_MS }),
   businesses: queryOptions({ queryKey: ['manage', 'businesses'], queryFn: get<BusinessReview[]>('/manage/businesses'), refetchInterval: LIVE_MS }),
 }

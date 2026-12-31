@@ -6,14 +6,16 @@ import { Button } from '@astryxdesign/core/Button'
 import { Heading } from '@astryxdesign/core/Heading'
 import { HStack } from '@astryxdesign/core/HStack'
 import { Skeleton } from '@astryxdesign/core/Skeleton'
+import { Table, pixel } from '@astryxdesign/core/Table'
 import { Text } from '@astryxdesign/core/Text'
 import { TextArea } from '@astryxdesign/core/TextArea'
 import { useToast } from '@astryxdesign/core/Toast'
 import { VStack } from '@astryxdesign/core/VStack'
+import { percent, rupees } from '../format'
 import { LoadError, Page } from '../Page'
 import { PictureNote } from '../PictureNote'
-import { documentUrl, shopApi, shopQueries, type BusinessReview, type Check, type Slot } from '../shop/api'
-import { closing, opening } from '../shop/catalogue'
+import { documentUrl, shopApi, shopQueries, type AgentDeal, type BusinessReview, type Check, type Slot } from '../shop/api'
+import { closing, opening, OUTCOME, takeRate } from '../shop/catalogue'
 import './businesses.css'
 
 const ADVICE = {
@@ -143,6 +145,49 @@ function Windows() {
   )
 }
 
+const dealColumns = [
+  { key: 'created_at', header: 'When', width: pixel(110), renderCell: (row: AgentDeal) => new Date(row.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) },
+  { key: 'business', header: 'Business', width: pixel(180) },
+  { key: 'name', header: 'Offer', width: pixel(220), renderCell: (row: AgentDeal) => `${row.packs} × ${row.name}` },
+  { key: 'price', header: 'Pack price', width: pixel(130), renderCell: (row: AgentDeal) => `${rupees(row.price)} (${percent(row.discount)} off)` },
+  { key: 'outcome', header: 'What happened', width: pixel(170), renderCell: (row: AgentDeal) => <Badge {...OUTCOME[row.outcome]} /> },
+  { key: 'recovered', header: 'Recovered', width: pixel(110), renderCell: (row: AgentDeal) => (row.ordered ? rupees(row.recovered) : '–') },
+]
+
+/** The B2B agent's offers and what became of them (D72): the nightly learning turns these into lessons. */
+function AgentDeals() {
+  const deals = useQuery(shopQueries.agentDeals)
+  const summary = deals.data?.summary
+  const rate = summary ? takeRate(summary) : null
+  return (
+    <VStack gap={4} as="section">
+      <VStack gap={1}>
+        <Heading level={2}>The agent's offers</Heading>
+        <Text color="secondary">
+          At night the B2B agent offers each approved business food close to its date. What they take, bargain over or ignore becomes a lesson for the next offers.
+        </Text>
+      </VStack>
+      <LoadError what="the agent's offers" error={deals.error} />
+      {summary ? (
+        summary.offers > 0 ? (
+          <>
+            <dl className="deal-stats">
+              <div><dt>Offers made</dt><dd>{summary.offers}</dd></div>
+              <div><dt>Bought</dt><dd>{summary.taken + summary.bargained}{rate !== null && <small> ({percent(rate)})</small>}</dd></div>
+              <div><dt>Ignored</dt><dd>{summary.ignored}</dd></div>
+              <div><dt>Recovered</dt><dd>{rupees(summary.recovered)}</dd></div>
+              <div><dt>Average discount</dt><dd>{summary.average_discount === null ? '–' : percent(summary.average_discount)}</dd></div>
+            </dl>
+            <Table data={deals.data!.offers} columns={dealColumns} idKey="id" density="compact" />
+          </>
+        ) : (
+          <PictureNote skus={['BREAD', 'MILK', 'BUN']} title="No offers yet" text="Open the night window; when an approved business signs in, the agent makes its offers." />
+        )
+      ) : deals.isPending && <Skeleton height={200} />}
+    </VStack>
+  )
+}
+
 export function Businesses() {
   const businesses = useQuery(shopQueries.businesses)
   const waiting = businesses.data?.filter(({ status }) => status === 'waiting')
@@ -158,6 +203,7 @@ export function Businesses() {
       ]}
     >
       <Windows />
+      <AgentDeals />
       <LoadError what="the businesses" error={businesses.error} />
       <VStack gap={4} as="section">
         <Heading level={2}>Waiting for you</Heading>

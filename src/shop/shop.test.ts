@@ -4,7 +4,7 @@ import { onSale } from '../day'
 import { stockRows } from '../pages/stockRows'
 import type { Deal, PackItem, ShopItem } from './api'
 import { readBasket, setCount } from './basket'
-import { bestDeals, nextOffer, opening, packSummary, search, summary, withOffers } from './catalogue'
+import { bestDeals, nextOffer, opening, OUTCOME, packSummary, search, summary, takeRate, withOffers } from './catalogue'
 
 const item = (change: Partial<ShopItem>): ShopItem => ({
   sku: 'MILK-1L', name: 'Toned milk 1 L', category: 'dairy', price: 60, list_price: 60, units: 10,
@@ -86,4 +86,10 @@ test("tonight's deals take the live copy of an offer, so a taken offer is no lon
   const taken = { ...offer, status: 'agreed' } as Deal
   const other = { id: 'd2', sku: 'BREAD', status: 'open', origin: 'agent' } as Deal
   expect(withOffers([taken], [offer, other])).toEqual([taken, other])
+})
+
+test('the Businesses page counts the share of known offers bought, and names every outcome (D72)', () => {
+  expect(takeRate({ taken: 1, bargained: 1, no_deal: 1, ignored: 1 })).toBe(0.5)
+  expect(takeRate({ taken: 0, bargained: 0, no_deal: 0, ignored: 0 })).toBeNull()
+  expect(Object.keys(OUTCOME).sort()).toEqual(['bargained', 'ignored', 'no_deal', 'open', 'taken'])
 })
