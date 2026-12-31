@@ -194,8 +194,10 @@ export const shopQueries = {
   window: queryOptions({ queryKey: ['business', 'window'], queryFn: get<OrderWindow>('/business/window'), refetchInterval: LIVE_MS }),
   packs: queryOptions({ queryKey: ['business', 'packs'], queryFn: get<PackItem[]>('/business/catalogue'), refetchInterval: LIVE_MS }),
   deals: queryOptions({ queryKey: ['business', 'deals'], queryFn: get<Deal[]>('/business/deals'), refetchInterval: LIVE_MS }),
-  /** Asks the B2B agent once a night; its offers then come back with the deals. */
-  offers: queryOptions({ queryKey: ['business', 'offers'], queryFn: get<Deal[]>('/business/offers'), staleTime: Infinity }),
+  /** Asks the B2B agent once per ordering window (keyed by when it closes, so a reopened demo window asks again);
+   *  its offers then come back with the deals. */
+  offers: (windowKey: string) =>
+    queryOptions({ queryKey: ['business', 'offers', windowKey], queryFn: get<Deal[]>('/business/offers'), staleTime: Infinity }),
   packOrders: queryOptions({ queryKey: ['business', 'orders'], queryFn: get<Order[]>('/business/orders'), refetchInterval: LIVE_MS }),
   allOrders: queryOptions({ queryKey: ['manage', 'orders'], queryFn: get<Order[]>('/manage/orders'), refetchInterval: LIVE_MS }),
   agentDeals: queryOptions({ queryKey: ['manage', 'agent-deals'], queryFn: get<AgentDeals>('/manage/agent-deals'), refetchInterval: LIVE_MS }),

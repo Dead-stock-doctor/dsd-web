@@ -4,7 +4,7 @@ import { onSale } from '../day'
 import { stockRows } from '../pages/stockRows'
 import type { Deal, PackItem, ShopItem } from './api'
 import { readBasket, setCount } from './basket'
-import { bestDeals, nextOffer, opening, OUTCOME, packSummary, search, summary, takeRate, withOffers } from './catalogue'
+import { bestDeals, nextOffer, opening, OUTCOME, packSummary, search, summary, takeRate, windowKey, withOffers } from './catalogue'
 
 const item = (change: Partial<ShopItem>): ShopItem => ({
   sku: 'MILK-1L', name: 'Toned milk 1 L', category: 'dairy', price: 60, list_price: 60, units: 10,
@@ -92,4 +92,13 @@ test('the Businesses page counts the share of known offers bought, and names eve
   expect(takeRate({ taken: 1, bargained: 1, no_deal: 1, ignored: 1 })).toBe(0.5)
   expect(takeRate({ taken: 0, bargained: 0, no_deal: 0, ignored: 0 })).toBeNull()
   expect(Object.keys(OUTCOME).sort()).toEqual(['bargained', 'ignored', 'no_deal', 'open', 'taken'])
+})
+
+test('a reopened demo window is a new window, so its offers are asked for again', () => {
+  const first = windowKey({ slot: 'night', closes_at: '2026-12-31T23:00:00+05:30' })
+  const reopened = windowKey({ slot: 'night', closes_at: '2026-12-31T23:10:00+05:30' })
+  const morning = windowKey({ slot: 'morning', closes_at: '2026-12-31T23:00:00+05:30' })
+  expect(first).not.toBe(reopened)
+  expect(first).not.toBe(morning)
+  expect(windowKey({ slot: 'night', closes_at: '2026-12-31T23:00:00+05:30' })).toBe(first)
 })

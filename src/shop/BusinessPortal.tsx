@@ -18,7 +18,7 @@ import { useUser } from '../user'
 import { shopApi, shopQueries, type Deal, type OrderWindow, type PackItem } from './api'
 import { Bargain } from './Bargain'
 import { useBasket, useOrderId } from './basket'
-import { closing, opening, packSummary, withOffers } from './catalogue'
+import { closing, opening, packSummary, windowKey, withOffers } from './catalogue'
 import { OrderList } from './OrderList'
 import { RegisterForm } from './RegisterForm'
 import { Stepper } from './Stepper'
@@ -44,7 +44,7 @@ function PackCard({ item, count, deal, isNight, closesAt, onCount, onBargain, on
   // An agreed price counts only for exactly the agreed packs; the order bar charges the usual price otherwise.
   const isAgreedPrice = isAgreed && (count === 0 || count === deal.packs)
   const canTalk = isNight && !isGone && (!deal || deal.status === 'open' || deal.status === 'final')
-  const isOffer = deal?.origin === 'agent' && (deal.status === 'open' || deal.status === 'final')
+  const isOffer = isNight && deal?.origin === 'agent' && (deal.status === 'open' || deal.status === 'final')
   return (
     <li className="pack" data-food={item.category} data-gone={isGone}>
       <div className="pack-art">
@@ -101,8 +101,8 @@ function OrderPage({ window }: { window: OrderWindow }) {
   const deals = useQuery(shopQueries.deals)
   const isNight = window.slot === 'night'
   // The B2B agent's offers for tonight (D70): asked once; they come back as deals.
-  const offers = useQuery({ ...shopQueries.offers, enabled: isNight })
-  const tonight = withOffers(deals.data ?? [], offers.data ?? [])  // the live deals win, so a taken offer drops out
+  const offers = useQuery({ ...shopQueries.offers(windowKey(window)), enabled: isNight })
+  const tonight = withOffers(deals.data ?? [], isNight ? offers.data ?? [] : [])  // the live deals win, so a taken offer drops out
   const offered = new Set(tonight.filter(({ origin, status }) => origin === 'agent' && (status === 'open' || status === 'final')).map(({ sku }) => sku))
   const { lines, total } = packSummary(packs.data ?? [], basket, tonight)
   const dealOf = (sku: string) => tonight.find((deal) => deal.sku === sku)
@@ -228,7 +228,8 @@ function Approved({ path }: { path: string }) {
   if (path === '/business/orders') return <Orders />
   if (!open.data) return open.error ? <LoadError what="the ordering window" error={open.error} /> : <Skeleton height={420} />
   // A new window starts from what the shelf has then.
-  return open.data.slot ? <OrderPage key={open.data.slot} window={open.data} /> : <Closed window={open.data} />
+  // Keyed by slot and closing time: a demo window closed and reopened is a new window with new offers.
+  return open.data.slot ? <OrderPage key={windowKey(open.data)} window={open.data} /> : <Closed window={open.data} />
 }
 
 export function BusinessPortal() {
