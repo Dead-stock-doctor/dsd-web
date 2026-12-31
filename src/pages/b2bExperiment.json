@@ -1,0 +1,135 @@
+{
+  "source": "results/b2b_10.json",
+  "seed": 42,
+  "days": 10,
+  "without": {
+    "revenue": 158499.0,
+    "gross_margin": 45398.0,
+    "units_sold": 2496,
+    "units_wasted": 190,
+    "waste_value": 8301.0,
+    "markdown_spend": 18880.0,
+    "margin_after_waste": 37097.0
+  },
+  "with": {
+    "revenue": 162819.75,
+    "gross_margin": 45580.75,
+    "units_sold": 2586,
+    "units_wasted": 100,
+    "waste_value": 4163.0,
+    "markdown_spend": 20934.25,
+    "margin_after_waste": 41417.75
+  },
+  "offers": {
+    "offers": 19,
+    "taken": 2,
+    "bargained": 11,
+    "no_deal": 2,
+    "ignored": 4,
+    "open": 0,
+    "recovered": 8539.0,
+    "average_discount": 0.1139
+  },
+  "daily": [
+    {
+      "sim_day": 1,
+      "wasted_without": 26,
+      "wasted_with": 4,
+      "waste_value_without": 1058.0,
+      "waste_value_with": 208.0,
+      "offers": 3,
+      "bought": 1,
+      "ordered": 407.0
+    },
+    {
+      "sim_day": 2,
+      "wasted_without": 10,
+      "wasted_with": 13,
+      "waste_value_without": 376.0,
+      "waste_value_with": 634.0,
+      "offers": 2,
+      "bought": 2,
+      "ordered": 895.0
+    },
+    {
+      "sim_day": 3,
+      "wasted_without": 26,
+      "wasted_with": 36,
+      "waste_value_without": 1114.0,
+      "waste_value_with": 1254.0,
+      "offers": 4,
+      "bought": 1,
+      "ordered": 407.0
+    },
+    {
+      "sim_day": 4,
+      "wasted_without": 47,
+      "wasted_with": 13,
+      "waste_value_without": 2753.0,
+      "waste_value_with": 795.0,
+      "offers": 3,
+      "bought": 2,
+      "ordered": 1656.0
+    },
+    {
+      "sim_day": 5,
+      "wasted_without": 0,
+      "wasted_with": 0,
+      "waste_value_without": 0.0,
+      "waste_value_with": 0.0,
+      "offers": 1,
+      "bought": 1,
+      "ordered": 722.0
+    },
+    {
+      "sim_day": 6,
+      "wasted_without": 10,
+      "wasted_with": 9,
+      "waste_value_without": 290.0,
+      "waste_value_with": 252.0,
+      "offers": 0,
+      "bought": 0,
+      "ordered": 0.0
+    },
+    {
+      "sim_day": 7,
+      "wasted_without": 0,
+      "wasted_with": 0,
+      "waste_value_without": 0.0,
+      "waste_value_with": 0.0,
+      "offers": 2,
+      "bought": 2,
+      "ordered": 1522.0
+    },
+    {
+      "sim_day": 8,
+      "wasted_without": 15,
+      "wasted_with": 10,
+      "waste_value_without": 606.0,
+      "waste_value_with": 408.0,
+      "offers": 1,
+      "bought": 1,
+      "ordered": 920.0
+    },
+    {
+      "sim_day": 9,
+      "wasted_without": 43,
+      "wasted_with": 11,
+      "waste_value_without": 1610.0,
+      "waste_value_with": 418.0,
+      "offers": 2,
+      "bought": 2,
+      "ordered": 1545.0
+    },
+    {
+      "sim_day": 10,
+      "wasted_without": 13,
+      "wasted_with": 4,
+      "waste_value_without": 494.0,
+      "waste_value_with": 194.0,
+      "offers": 1,
+      "bought": 1,
+      "ordered": 465.0
+    }
+  ]
+}
