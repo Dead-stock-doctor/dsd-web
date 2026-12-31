@@ -16,7 +16,7 @@ function api(safety?: unknown) {
 test('says Prompt Shields is off when it is not configured', async () => {
   api({ prompt_shields: 'off' })
   renderPage(<Offers />)
-  expect(await screen.findByText('Prompt Shields: off')).toBeTruthy()
+  expect(await screen.findByText('Prompt Shields: off in this demo build (no key)')).toBeTruthy()
 })
 
 test('says Prompt Shields is on when it is configured', async () => {
@@ -25,8 +25,8 @@ test('says Prompt Shields is on when it is configured', async () => {
   expect(await screen.findByText('Prompt Shields: on')).toBeTruthy()
 })
 
-test('says off when the b2b agent is not running (no stretch profile)', async () => {
+test('says unknown when the b2b agent is not running (no stretch profile)', async () => {
   api()
   renderPage(<Offers />)
-  expect(await screen.findByText('Prompt Shields: off')).toBeTruthy()
+  expect(await screen.findByText('Prompt Shields: unknown (B2B agent not running)')).toBeTruthy()
 })
