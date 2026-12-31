@@ -327,9 +327,12 @@ export const api = {
       body: { status },
     }),
   offers: () => request<Offer[]>('/orchestrator/offers?status=all'),
-  /** Prompt Shields on café replies; the b2b agent is a stretch service, so a failure means off. */
+  /** Prompt Shields on café replies. 'unknown' when the b2b agent (a stretch service) does not answer. */
   promptShields: () =>
-    request<{ prompt_shields: 'on' | 'off' }>('/b2b_agent/safety').then((r) => r.prompt_shields, () => 'off' as const),
+    request<{ prompt_shields: 'on' | 'off' }>('/b2b_agent/safety').then(
+      (r) => r.prompt_shields as 'on' | 'off' | 'unknown',
+      () => 'unknown' as const,
+    ),
   curve: () => request<CurvePoint[]>('/learning/curve'),
   runs: () => request<LearningRun[]>('/learning/runs'),
   about: () => request<LearningAbout>('/learning/about'),

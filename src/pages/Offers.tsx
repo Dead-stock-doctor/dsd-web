@@ -89,11 +89,14 @@ function ShieldsStatus() {
   const shields = useQuery(queries.promptShields)
   if (shields.data === undefined) return null
   const on = shields.data === 'on'
+  const label = on ? 'Prompt Shields: on'
+    : shields.data === 'off' ? 'Prompt Shields: off in this demo build (no key)'
+      : 'Prompt Shields: unknown (B2B agent not running)'
   return (
     <span title={on
       ? 'Café replies are checked by Azure AI Content Safety Prompt Shields before an agent reads them.'
-      : 'Not configured: café replies are not screened by Prompt Shields. They are still treated as data only.'}>
-      <Badge variant={on ? 'success' : 'warning'} label={`Prompt Shields: ${shields.data}`} />
+      : 'Café replies are not screened by Prompt Shields (no AZURE_CONTENT_SAFETY_KEY). They are still treated as data only.'}>
+      <Badge variant={on ? 'success' : 'warning'} label={label} />
     </span>
   )
 }
