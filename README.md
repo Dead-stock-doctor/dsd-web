@@ -3,6 +3,14 @@
 
 Part of Dead Stock Doctor: the whole system, its docs and how to run it are in [dead-stock-doctor/dsd-platform](https://github.com/dead-stock-doctor/dsd-platform).
 
+**In short:**
+
+- The manager dashboard (React + Vite + TypeScript) and nginx in front of every service.
+- Pages: Today's prices, Inventory, Offers, Lessons, Learning curve, Post-mortems, Business, What-if.
+- `/demo` walks a presenter through one day and the learning curve, step by step.
+- Also serves the shop and the business portal.
+- Shows only real data; empty views say how to load the demo snapshot.
+
 - **Owner:** Mohammad (B), team `@dead-stock-doctor/team-orchestration`
 - **Port:** 5173 (nginx serves the built app and proxies `/api/<service>/` to the services; see `nginx.conf`)
 - **Image:** `ghcr.io/dead-stock-doctor/dsd-web:<git sha>` (and `:main`)
