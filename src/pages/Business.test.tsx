@@ -61,7 +61,7 @@ test('shows the KPI row, both charts, and the approvals with proposed and final 
   expect(screen.getByText('Margin after waste')).toBeTruthy()
   expect(screen.getByText('Totals cover day 1, the days both runs have. Day 2 is in the charts only.')).toBeTruthy()
   expect(screen.queryByText(/count only each batch's last day/)).toBeNull()
-  const table = await screen.findByRole('table')
+  const table = (await screen.findAllByRole('table')).at(-1)!  // the approvals; the B2B experiment's tables come first
   await within(table).findByText('demo-manager@example.com')
   expect(within(table).getByText('₹45')).toBeTruthy()
   expect(within(table).getByText('₹50')).toBeTruthy()

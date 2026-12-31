@@ -16,6 +16,7 @@ import { agentName, percent, rupees, wholeRupees } from '../format'
 import { LoadError, Page, type Stat } from '../Page'
 import { PictureNote } from '../PictureNote'
 import { queries } from '../queries'
+import { B2bExperiment } from './B2bExperiment'
 import { dayLabel, perDay, sharedDays, toCsv, totals } from './businessReport'
 import { Chart } from './LearningCurve'
 
@@ -145,6 +146,7 @@ export default function Business() {
           </Card>
         </>
       )}
+      <B2bExperiment />
       <VStack gap={4} as="section">
         <HStack gap={3} vAlign="center" wrap="wrap">
           <Heading level={2}>Approvals</Heading>
