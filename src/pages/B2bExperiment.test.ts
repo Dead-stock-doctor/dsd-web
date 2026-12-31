@@ -1,10 +1,12 @@
 import { expect, test } from 'vitest'
 import { b2bResult, comparison } from './b2bResult'
 
-// The page shows a copy of the recorded run; numbers must never be typed in by hand (D73). The recorded file is
-// outside web/, which the docker build cannot see, so it is found at test time rather than imported.
-const files = import.meta.glob<RecordedRun>('../../../results/b2b_10.json', { eager: true, import: 'default' })
-const recorded = Object.values(files)[0]
+// The page shows a copy of the recorded run; numbers must never be typed in by hand (D73). The recorded run is
+// results/b2b_10.json in dsd-platform. With dsd-platform cloned next to this repo (`make clone-all`, as in
+// `make test-all`) the copy is checked against it here; on its own, dsd-web skips that check and dsd-platform's CI
+// makes it (tests/test_web_copy.py).
+const files = import.meta.glob<RecordedRun>('../../../dsd-platform/results/b2b_10.json', { eager: true, import: 'default' })
+const recorded = Object.values(files)[0] as RecordedRun
 
 type Totals = typeof b2bResult.with
 type RecordedRun = {
@@ -19,11 +21,11 @@ type RecordedRun = {
   }
 }
 
-test('the recorded run is there to compare with', () => {
-  expect(recorded).toBeDefined()
+test('the copy names the recorded run it came from', () => {
+  expect(b2bResult.source).toBe('results/b2b_10.json')
 })
 
-test('the page shows the recorded B2B run exactly', () => {
+test.skipIf(!recorded)('the page shows the recorded B2B run exactly', () => {
   expect(b2bResult.seed).toBe(recorded.seed)
   expect(b2bResult.days).toBe(recorded.days)
   expect(b2bResult.without).toEqual(recorded.without.totals)

@@ -1,0 +1,17 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write  # push the image to ghcr.io/dead-stock-doctor
+
+jobs:
+  ci:
+    uses: dead-stock-doctor/.github/.github/workflows/ci.yml@main
+    with:
+      kind: node
+      image: true

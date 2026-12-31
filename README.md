@@ -1,3 +1,26 @@
+<!-- repo-header -->
+# dsd-web
+
+Part of Dead Stock Doctor: the whole system, its docs and how to run it are in [dead-stock-doctor/dsd-platform](https://github.com/dead-stock-doctor/dsd-platform).
+
+- **Owner:** Mohammad (B), team `@dead-stock-doctor/team-orchestration`
+- **Port:** 5173 (nginx serves the built app and proxies `/api/<service>/` to the services; see `nginx.conf`)
+- **Image:** `ghcr.io/dead-stock-doctor/dsd-web:<git sha>` (and `:main`)
+
+## Run and test
+
+```sh
+npm ci
+npm run dev        # Vite dev server; the services from dsd-platform (make up) answer the API calls
+npm run lint && npm test && npm run build
+docker build -t dsd-web .
+```
+
+The B2B results test compares the page's copy with `results/b2b_10.json` when dsd-platform is cloned next to this
+repo (`make clone-all`); on its own it skips that one check.
+
+<!-- /repo-header -->
+
 # web
 
 Manager dashboard (:5173): React, Vite and TypeScript, with Astryx components and Recharts. Pages:
