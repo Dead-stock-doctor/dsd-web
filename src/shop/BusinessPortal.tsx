@@ -31,12 +31,14 @@ type PackCardProps = {
   count: number
   deal: Deal | undefined
   isNight: boolean
+  /** When the window closes, and the agent's offers with it. */
+  closesAt: string | null
   onCount: (count: number) => void
   onBargain: () => void
   onTake: () => void
 }
 
-function PackCard({ item, count, deal, isNight, onCount, onBargain, onTake }: PackCardProps) {
+function PackCard({ item, count, deal, isNight, closesAt, onCount, onBargain, onTake }: PackCardProps) {
   const isGone = item.packs === 0
   const isAgreed = deal?.status === 'agreed'
   // An agreed price counts only for exactly the agreed packs; the order bar charges the usual price otherwise.
@@ -73,6 +75,7 @@ function PackCard({ item, count, deal, isNight, onCount, onBargain, onTake }: Pa
             <Text type="supporting" weight="semibold">
               {`${deal.packs} ${deal.packs === 1 ? 'pack' : 'packs'} at ${rupees(deal.asking)} a pack`}
             </Text>
+            {closesAt && <Text type="supporting" color="secondary">Valid until {closing(closesAt)}</Text>}
           </div>
         )}
         {!isGone && !isAgreed && <Text type="supporting" color="secondary">{item.packs} {item.packs === 1 ? 'pack' : 'packs'} left</Text>}
@@ -157,7 +160,7 @@ function OrderPage({ window }: { window: OrderWindow }) {
             return (
               <PackCard
                 key={item.sku} item={item} count={Math.min(basket[item.sku] ?? 0, item.packs)} deal={deal}
-                isNight={isNight} onCount={(count) => set(item.sku, count)} onBargain={() => setTalkingAbout(item.sku)}
+                isNight={isNight} closesAt={window.closes_at} onCount={(count) => set(item.sku, count)} onBargain={() => setTalkingAbout(item.sku)}
                 onTake={() => deal && take.mutate(deal)}
               />
             )
