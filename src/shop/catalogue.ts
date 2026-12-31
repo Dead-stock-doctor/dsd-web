@@ -1,5 +1,5 @@
 import { isReduced } from '../format'
-import type { Deal, PackItem, ShopItem } from './api'
+import type { Deal, OrderWindow, PackItem, ShopItem } from './api'
 import type { Basket } from './basket'
 
 export const LOW_STOCK = 5
@@ -50,6 +50,9 @@ export function packSummary(items: PackItem[], basket: Basket, deals: Deal[]) {
 }
 
 /** Tonight's deals: the live list, plus the agent's offers it has not picked up yet (D70). */
+/** One ordering window: its slot and when it closes. A demo window that is closed and reopened is a new one. */
+export const windowKey = (window: Pick<OrderWindow, 'slot' | 'closes_at'>) => `${window.slot ?? 'closed'}:${window.closes_at ?? ''}`
+
 export const withOffers = (deals: Deal[], offers: Deal[]) => [...deals, ...offers.filter(({ id }) => !deals.some((deal) => deal.id === id))]
 
 /** The offer box after the store answers: never at or above what the store now asks. */
