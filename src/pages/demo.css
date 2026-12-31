@@ -1,0 +1,52 @@
+.demo-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+.demo-dot {
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-background-card);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.demo-dot[aria-current='step'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: #fff;
+}
+.demo-dot:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.demo-live {
+  padding: var(--spacing-4);
+  border-radius: 16px;
+  background: var(--color-background-muted, #f4f7f2);
+}
+.demo-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--spacing-3);
+  margin: 0;
+}
+.demo-figures dt {
+  color: var(--color-text-secondary);
+}
+.demo-figures dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.demo-list {
+  margin: 0;
+  padding-left: 1.25em;
+}
+.demo-recorded {
+  padding-left: var(--spacing-3);
+  border-left: 3px solid var(--color-border);
+}
