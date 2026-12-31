@@ -19,6 +19,7 @@ const Experiments = lazy(() => import('./pages/Experiments'))
 const PostMortems = lazy(() => import('./pages/PostMortems'))
 const Business = lazy(() => import('./pages/Business'))
 const WhatIf = lazy(() => import('./pages/WhatIf'))
+const Demo = lazy(() => import('./pages/Demo'))
 
 type PageLink = {
   href: string
@@ -42,6 +43,7 @@ const PAGES: PageLink[] = [
   { href: '/experiments', label: 'Experiments', Page: Experiments, inMenu: false },
   { href: '/business-report', label: 'Business', Page: Business, inMenu: false },
   { href: '/what-if', label: 'What-if', Page: WhatIf },
+  { href: '/demo', label: 'Demo', Page: Demo },
   { href: '/accounts', label: 'Accounts', Page: Accounts, who: 'signed-in manager' },
 ]
 
