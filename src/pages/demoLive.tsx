@@ -146,6 +146,11 @@ export function Approval() {
           Live: {batch} shelf label is <strong>{rupees(label.price)}</strong>
           {listPrice !== undefined && ` (list price ${rupees(listPrice)})`}.
         </Text>
+      ) : labels.data?.length ? (
+        <Text>
+          {batch} is not on today&apos;s shelf (it sells on day 1). Run day 1 live to watch its label change: see
+          the Demo section of the dsd-platform README.
+        </Text>
       ) : (
         <Empty />
       )}

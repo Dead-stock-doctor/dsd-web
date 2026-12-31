@@ -117,3 +117,10 @@ test('day 2 lists the proposals that cite a lesson', async () => {
   expect(await screen.findByText(/1 proposal cites a lesson/)).toBeTruthy()
   expect(screen.getByText('Lesson 1').closest('a')?.getAttribute('href')).toBe('/lessons?show=L-1')
 })
+
+test('step 5 says the checkpoint batch is not on the shelf instead of asking to load the snapshot again', async () => {
+  mockApi({ ...empty, 'GET /api/simulator/labels': [{ batch_id: 'B-BREAD-009', sku: 'BREAD-WHT', price: 40 }] })
+  renderPage(<Demo />, { path: '/demo?step=5' })
+  expect(await screen.findByText(/B-MILK-001 is not on today.s shelf/)).toBeTruthy()
+  expect(screen.queryByText(EMPTY_NOTE)).toBeNull()
+})
